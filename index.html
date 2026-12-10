@@ -26,7 +26,7 @@
   <style>
     :root {
       --bg: #040406;
-      --panel: rgba(12, 12, 16, 0.88);
+      --panel: rgba(12, 12, 16, 0.86);
       --line: rgba(255, 255, 255, 0.15);
       --acc: #ffffff;
       --acc-glow: rgba(255, 255, 255, 0.28);
@@ -67,7 +67,7 @@
       pointer-events: none;
       background:
         radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06), transparent 55%),
-        radial-gradient(circle at 50% 50%, transparent 50%, rgba(2, 2, 4, 0.86) 100%);
+        radial-gradient(circle at 50% 50%, transparent 55%, rgba(2, 2, 4, 0.82) 100%);
     }
 
     #architectRibbon {
@@ -171,7 +171,7 @@
       border: 1px solid var(--line);
       border-radius: 18px;
       padding: 18px;
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px);
       animation: glowPulse 5s infinite;
       transition: transform 0.2s ease, border-color 0.2s ease;
     }
@@ -389,6 +389,12 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: transform 0.18s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .prof-btn:hover {
+      box-shadow: 0 0 24px rgba(192, 132, 252, 0.42), 0 0 12px rgba(56, 189, 248, 0.35);
+      border-color: #ffffff;
     }
 
     .arch-badge {
@@ -398,8 +404,9 @@
       font-family: var(--mono);
       font-size: 0.6rem;
       font-weight: 800;
-      color: #040406;
-      background: #ffffff;
+      color: #050508;
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 50%, #f5d0fe 100%);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.75), 0 0 24px rgba(56, 189, 248, 0.45);
     }
 
     .xp-bar {
@@ -549,6 +556,11 @@
       font-size: 0.78rem;
     }
 
+    .row-item.active {
+      border-color: rgba(56, 189, 248, 0.6);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
     .row-item.done span {
       text-decoration: line-through;
       color: var(--mut);
@@ -556,7 +568,7 @@
 
     .dm-mini {
       margin-top: 10px;
-      background: rgba(6, 9, 16, 0.95);
+      background: rgba(6, 9, 16, 0.96);
       border: 1px solid rgba(56, 189, 248, 0.38);
       border-radius: 12px;
       padding: 8px 10px;
@@ -1145,6 +1157,7 @@
           </div>
           <div id="calDayEventsList" style="display:flex;flex-direction:column;gap:6px"></div>
         </div>
+
         <div id="view-avatar" class="panel" style="display:none">
           <div class="p-head">
             <div class="p-title">3D Avatar &amp; Boutique</div>
@@ -1252,6 +1265,7 @@
                 <button class="btn btn-sm" onclick="setGearFilter('tailored',this)">Tailored</button>
                 <button class="btn btn-sm" onclick="setGearFilter('armor',this)">Armor</button>
                 <button class="btn btn-sm" onclick="setGearFilter('prestige',this)">Prestige</button>
+                <button class="btn btn-sm" data-ur-tab="1" onclick="setGearFilter('ultra_rare',this)">Ultra Rare</button>
                 <button class="btn btn-sm" onclick="setGearFilter('bag',this)">Bags</button>
                 <button class="btn btn-sm" onclick="setGearFilter('headgear',this)">Head</button>
                 <button class="btn btn-sm" onclick="setGearFilter('weapon',this)">Weapons</button>
@@ -1557,26 +1571,153 @@
     const BASE_EARNABLES = [
       { id: "out_y2k_track", name: "Y2K Track & Cargos", slot: "outfit", cat: "street", cost: 0, minRank: 1 },
       { id: "out_fem_skirt", name: "Pleated Skirt & Zip", slot: "outfit", cat: "tailored", cost: 0, minRank: 1 },
-      { id: "out_arm_vanguard", name: "Vanguard Exo-Vest", slot: "outfit", cat: "armor", cost: 0, minRank: 1 },
-      { id: "out_y2k_hoodie", name: "Boxy Hoodie", slot: "outfit", cat: "street", cost: 180, minRank: 2 },
+      { id: "out_y2k_hoodie", name: "Boxy Oversized Hoodie", slot: "outfit", cat: "street", cost: 180, minRank: 2 },
       { id: "out_fem_slip", name: "Satin Slip & Moto", slot: "outfit", cat: "tailored", cost: 260, minRank: 3 },
       { id: "out_lux_suit", name: "Tailored Lapel Suit", slot: "outfit", cat: "tailored", cost: 320, minRank: 4 },
-      { id: "out_arm_aegis", name: "Aegis Chrome Plate", slot: "outfit", cat: "armor", cost: 420, minRank: 6 },
+      { id: "out_arm_vanguard", name: "Vanguard Exo-Rig", slot: "outfit", cat: "armor", cost: 250, minRank: 1 },
+      { id: "out_arm_aegis", name: "Aegis Heavy Chrome Plate", slot: "outfit", cat: "armor", cost: 480, minRank: 1 },
+      { id: "out_arm_titan", name: "Titan Siege Juggernaut", slot: "outfit", cat: "armor", cost: 650, minRank: 1 },
       { id: "out_prestige_ballgown", name: "Regency Ballgown", slot: "outfit", cat: "prestige", cost: 680, minRank: 7, prestige: true },
       { id: "out_prestige_seraph", name: "Seraphim Regalia", slot: "outfit", cat: "prestige", cost: 780, minRank: 8, prestige: true },
       { id: "out_prestige_mantle", name: "Sovereign Mantle & Cape", slot: "outfit", cat: "prestige", cost: 920, minRank: 9, prestige: true },
       { id: "out_prestige_empress", name: "Celestial Couture Train", slot: "outfit", cat: "prestige", cost: 1150, minRank: 10, prestige: true },
+      { id: "ur_void_shroud", name: "Astral Void Shroud", slot: "outfit", cat: "ultra_rare", cost: 1400, minRank: 1, ultraRare: true },
+      { id: "ur_valkyrie_solar", name: "Valkyrie Solar Plate", slot: "outfit", cat: "ultra_rare", cost: 1650, minRank: 1, ultraRare: true },
+      { id: "ur_cyber_kitsune", name: "Cyber-Kitsune Kimono", slot: "outfit", cat: "ultra_rare", cost: 1850, minRank: 1, ultraRare: true },
+      { id: "ur_chronos_regalia", name: "Chronos Clockwork Coat", slot: "outfit", cat: "ultra_rare", cost: 2100, minRank: 1, ultraRare: true },
+      { id: "ur_leviathan_plate", name: "Leviathan Abyssal Armor", slot: "outfit", cat: "ultra_rare", cost: 2350, minRank: 1, ultraRare: true },
+      { id: "ur_prism_gown", name: "Seraphic Prism Gown", slot: "outfit", cat: "ultra_rare", cost: 2600, minRank: 1, ultraRare: true },
+      { id: "ur_oni_shogun", name: "Oni Shogun Carapace", slot: "outfit", cat: "ultra_rare", cost: 2850, minRank: 1, ultraRare: true },
+      { id: "ur_phantom_trench", name: "Aether Phantom Trench", slot: "outfit", cat: "ultra_rare", cost: 3100, minRank: 1, ultraRare: true },
+      { id: "ur_monarch_robes", name: "Celestial Monarch Robes", slot: "outfit", cat: "ultra_rare", cost: 3300, minRank: 1, ultraRare: true },
+      { id: "ur_nova_exosuit", name: "Nova Overdrive Exosuit", slot: "outfit", cat: "ultra_rare", cost: 3500, minRank: 1, ultraRare: true },
       { id: "bag_baguette", name: "Baguette Purse", slot: "bag", cat: "bag", cost: 0, minRank: 1 },
-      { id: "bag_holopack", name: "Holo Pack", slot: "bag", cat: "bag", cost: 240, minRank: 3 },
-      { id: "head_none", name: "Clear Visor", slot: "headgear", cat: "headgear", cost: 0, minRank: 1 },
-      { id: "head_shades", name: "Chrome Shades", slot: "headgear", cat: "headgear", cost: 150, minRank: 2 },
-      { id: "head_phones", name: "Studio Headphones", slot: "headgear", cat: "headgear", cost: 210, minRank: 3 },
+      { id: "bag_holopack", name: "Jet-Thruster Holo Pack", slot: "bag", cat: "bag", cost: 240, minRank: 2 },
+      { id: "bag_reliquary", name: "Astral Reliquary Orb", slot: "bag", cat: "bag", cost: 420, minRank: 4 },
+      { id: "head_none", name: "HUD Holo-Visor", slot: "headgear", cat: "headgear", cost: 0, minRank: 1 },
+      { id: "head_shades", name: "Chrome Cyber-Shades", slot: "headgear", cat: "headgear", cost: 150, minRank: 2 },
+      { id: "head_phones", name: "Studio Over-Ear Cans", slot: "headgear", cat: "headgear", cost: 210, minRank: 3 },
+      { id: "head_crown", name: "Sovereign Spire Diadem", slot: "headgear", cat: "headgear", cost: 490, minRank: 5 },
       { id: "wpn_katana", name: "Starlight Katana", slot: "weapon", cat: "weapon", cost: 0, minRank: 1 },
-      { id: "wpn_greatsword", name: "Sovereign Greatsword", slot: "weapon", cat: "weapon", cost: 450, minRank: 6 },
-      { id: "holo_halo", name: "Orbit Halo", slot: "hologlow", cat: "hologlow", cost: 0, minRank: 1 },
-      { id: "holo_shards", name: "Prism Shards", slot: "hologlow", cat: "hologlow", cost: 260, minRank: 3 },
-      { id: "holo_wings", name: "Wing Wireframe", slot: "hologlow", cat: "hologlow", cost: 380, minRank: 6 }
+      { id: "wpn_greatsword", name: "Sovereign Greatsword", slot: "weapon", cat: "weapon", cost: 450, minRank: 4 },
+      { id: "wpn_scythe", name: "Eclipse Plasma Scythe", slot: "weapon", cat: "weapon", cost: 720, minRank: 6 },
+      { id: "holo_halo", name: "Dual Orbit Halo", slot: "hologlow", cat: "hologlow", cost: 0, minRank: 1 },
+      { id: "holo_shards", name: "Faceted Prism Shards", slot: "hologlow", cat: "hologlow", cost: 260, minRank: 3 },
+      { id: "holo_wings", name: "Seraphic Cyber-Wings", slot: "hologlow", cat: "hologlow", cost: 380, minRank: 5 }
     ];
+
+    const JAZZ_TRACKS = {
+      midnight_velvet: { bpm: 72, label: "Dm9 · 72 BPM", chords: [[293.66, 349.23, 440, 523.25], [392, 493.88, 587.33, 698.46], [261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392]], bass: [146.83, 0, 174.61, 0, 196, 0, 164.81, 0, 130.81, 0, 164.81, 0, 110, 0, 146.83, 0] },
+      blue_note_rain: { bpm: 68, label: "Fm9 · 68 BPM", chords: [[349.23, 415.3, 523.25, 622.25], [233.08, 277.18, 349.23, 415.3], [311.13, 392, 466.16, 587.33], [207.65, 261.63, 311.13, 392]], bass: [174.61, 0, 207.65, 0, 116.54, 0, 155.56, 0, 155.56, 0, 196, 0, 103.83, 0, 155.56, 0] },
+      harbor_twilight: { bpm: 76, label: "Cmaj9 · 76 BPM", chords: [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [293.66, 349.23, 440, 523.25], [392, 493.88, 587.33, 698.46]], bass: [130.81, 0, 164.81, 0, 110, 0, 146.83, 0, 146.83, 0, 196, 0, 196, 0, 164.81, 0] },
+      espresso_brass: { bpm: 82, label: "Gm9 · 82 BPM", chords: [[196, 233.08, 293.66, 349.23], [261.63, 311.13, 392, 466.16], [349.23, 440, 523.25, 622.25], [233.08, 293.66, 349.23, 440]], bass: [98, 0, 130.81, 0, 130.81, 0, 174.61, 0, 174.61, 0, 146.83, 0, 116.54, 0, 146.83, 0] },
+      orbital_lounge: { bpm: 70, label: "Am9 · 70 BPM", chords: [[220, 261.63, 329.63, 392], [293.66, 349.23, 440, 523.25], [329.63, 392, 493.88, 587.33], [174.61, 220, 261.63, 329.63]], bass: [110, 0, 146.83, 0, 146.83, 0, 174.61, 0, 164.81, 0, 220, 0, 87.31, 0, 130.81, 0] },
+      autumn_penthouse: { bpm: 74, label: "Ebmaj9 · 74 BPM", chords: [[311.13, 392, 466.16, 587.33], [261.63, 311.13, 392, 466.16], [349.23, 415.3, 523.25, 622.25], [233.08, 293.66, 349.23, 415.3]], bass: [155.56, 0, 196, 0, 130.81, 0, 174.61, 0, 174.61, 0, 233.08, 0, 116.54, 0, 174.61, 0] },
+      silk_brush_waltz: { bpm: 84, label: "Fmaj7 · 84 BPM", chords: [[174.61, 220, 261.63, 329.63], [293.66, 349.23, 440, 523.25], [196, 246.94, 293.66, 349.23], [261.63, 329.63, 392, 466.16]], bass: [87.31, 0, 130.81, 0, 146.83, 0, 110, 0, 98, 0, 146.83, 0, 130.81, 0, 110, 0] },
+      lantern_bossa: { bpm: 88, label: "Bbmaj9 · 88 BPM", chords: [[233.08, 293.66, 349.23, 440], [196, 233.08, 293.66, 349.23], [261.63, 311.13, 392, 466.16], [174.61, 220, 261.63, 311.13]], bass: [116.54, 0, 174.61, 0, 98, 0, 146.83, 0, 130.81, 0, 196, 0, 87.31, 0, 130.81, 0] },
+      starlight_upright: { bpm: 75, label: "Em9 · 75 BPM", chords: [[329.63, 392, 493.88, 587.33], [220, 261.63, 329.63, 392], [293.66, 369.99, 440, 523.25], [246.94, 293.66, 369.99, 440]], bass: [164.81, 0, 220, 0, 110, 0, 146.83, 0, 146.83, 0, 220, 0, 123.47, 0, 185, 0] },
+      cobblestone_mist: { bpm: 66, label: "Dbmaj9 · 66 BPM", chords: [[277.18, 349.23, 415.3, 523.25], [233.08, 277.18, 349.23, 415.3], [311.13, 369.99, 466.16, 554.37], [207.65, 261.63, 311.13, 369.99]], bass: [138.59, 0, 174.61, 0, 116.54, 0, 155.56, 0, 155.56, 0, 207.65, 0, 103.83, 0, 155.56, 0] },
+      indigo_nocturne: { bpm: 71, label: "Bm9 · 71 BPM", chords: [[246.94, 293.66, 369.99, 440], [329.63, 392, 493.88, 587.33], [220, 277.18, 329.63, 392], [185, 220, 277.18, 329.63]], bass: [123.47, 0, 164.81, 0, 164.81, 0, 220, 0, 110, 0, 164.81, 0, 92.5, 0, 138.59, 0] },
+      amber_saxophone: { bpm: 78, label: "Abmaj9 · 78 BPM", chords: [[207.65, 261.63, 311.13, 392], [349.23, 415.3, 523.25, 622.25], [233.08, 277.18, 349.23, 415.3], [311.13, 392, 466.16, 554.37]], bass: [103.83, 0, 155.56, 0, 174.61, 0, 138.59, 0, 116.54, 0, 155.56, 0, 155.56, 0, 130.81, 0] },
+      solstice_terrace: { bpm: 80, label: "Gmaj9 · 80 BPM", chords: [[196, 246.94, 293.66, 369.99], [329.63, 392, 493.88, 587.33], [220, 261.63, 329.63, 392], [293.66, 369.99, 440, 523.25]], bass: [98, 0, 146.83, 0, 164.81, 0, 220, 0, 110, 0, 146.83, 0, 146.83, 0, 220, 0] },
+      moonlit_ferry: { bpm: 69, label: "Cm9 · 69 BPM", chords: [[261.63, 311.13, 392, 466.16], [207.65, 261.63, 311.13, 392], [293.66, 349.23, 415.3, 523.25], [196, 246.94, 293.66, 349.23]], bass: [130.81, 0, 174.61, 0, 103.83, 0, 155.56, 0, 146.83, 0, 207.65, 0, 98, 0, 146.83, 0] },
+      after_hours_suite: { bpm: 65, label: "Dmaj9 · 65 BPM", chords: [[293.66, 369.99, 440, 554.37], [246.94, 293.66, 369.99, 440], [329.63, 392, 493.88, 587.33], [220, 277.18, 329.63, 392]], bass: [146.83, 0, 220, 0, 123.47, 0, 185, 0, 164.81, 0, 220, 0, 110, 0, 164.81, 0] },
+      lofi_tape_study: { bpm: 66, label: "Lofi Tape · 66 BPM", chords: [[220, 261.63, 329.63, 493.88], [174.61, 220, 261.63, 392], [261.63, 329.63, 392, 493.88], [196, 246.94, 293.66, 440]], bass: [110, 0, 164.81, 0, 87.31, 0, 130.81, 0, 130.81, 0, 196, 0, 98, 0, 146.83, 0] },
+      lofi_rain_window: { bpm: 64, label: "Rain Lofi · 64 BPM", chords: [[293.66, 349.23, 440, 523.25], [246.94, 293.66, 369.99, 440], [196, 246.94, 293.66, 392], [261.63, 329.63, 392, 493.88]], bass: [146.83, 0, 0, 146.83, 123.47, 0, 0, 123.47, 98, 0, 0, 98, 130.81, 0, 0, 130.81] },
+      lofi_star_drift: { bpm: 70, label: "Star Drift · 70 BPM", chords: [[261.63, 329.63, 392, 493.88], [329.63, 392, 493.88, 587.33], [220, 261.63, 329.63, 440], [174.61, 220, 261.63, 349.23]], bass: [130.81, 0, 196, 0, 164.81, 0, 246.94, 0, 110, 0, 164.81, 0, 87.31, 0, 130.81, 0] },
+      lofi_velvet_chill: { bpm: 62, label: "Chill · 62 BPM", chords: [[196, 246.94, 293.66, 369.99], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [146.83, 220, 261.63, 329.63]], bass: [98, 0, 0, 0, 110, 0, 0, 0, 87.31, 0, 0, 0, 73.42, 0, 0, 0] }
+    };
+
+    const TYPING_LINES = [
+      "Calm focus turns complex work into clean systems.",
+      "Ten levels unlock a new Station Rank and frame.",
+      "Drag the 3D rig with your cursor to inspect every outfit layer."
+    ];
+
+    let currentUserKey = null;
+    let state = freshState("GUEST");
+    let previewGear = {};
+    let inspectedUser = null;
+    let undoStack = [];
+    let unreadChat = 0;
+    let lastChatLen = 0;
+    let lastReqLen = 0;
+    let lastFeedTop = null;
+    let activeDmFriend = null;
+    let lastDmSig = "";
+    let lastTypingSent = 0;
+    let isSendingDm = false;
+    let isSyncPolling = false;
+    let lastDmRenderTime = 0;
+    let lastFriendsRenderTime = 0;
+    let lastFriendStatusCache = {};
+
+    let avaTick = 0;
+    let avaYaw = 0;
+    let orbitOn = false;
+    let activeFilter = "all";
+    let typeCombo = 0;
+    let isDraggingRig = false;
+    let dragStartX = 0;
+    let dragStartYaw = 0;
+
+    let audioCtx = null;
+    let jazzPlaying = false;
+    let masterGain = null;
+    let analyserNode = null;
+    let freqData = null;
+    let rainGain = null;
+    let jazzTimer = null;
+    let jazzStep = 0;
+    let activeJazzKey = "midnight_velvet";
+    let jazzVol = 0.45;
+    let warmOn = true;
+    let rainOn = false;
+    let sleepTo = null;
+
+    let starDens = 12;
+    let stars = [];
+    let shStars = [];
+    let camPx = 0;
+    let camPy = 0;
+
+    let noteMode = "write";
+    let cardIdx = 0;
+    let cardFlip = false;
+
+    let calY = new Date().getFullYear();
+    let calM = new Date().getMonth();
+    let calSel = dateKey();
+
+    let calcBuf = "";
+    let focSec = 1500;
+    let focTot = 1500;
+    let focInt = null;
+    let bqIdx = 0;
+    let bqRev = false;
+
+    let dodRun = false;
+    let dodSc = 0;
+    let px = 340;
+    let haz = [];
+    let dodId = null;
+
+    let tLine = TYPING_LINES[0];
+    let tStart = null;
+    let tMax = 0;
+    let tPrev = 0;
+
+    let mSeq = [];
+    let mIdx = 0;
+    let mAcc = false;
+
+    let pRun = false;
+    let py = 80;
+    let ay = 80;
+    let ball = { x: 340, y: 105, vx: 4, vy: 2.5 };
+    let ps = 0;
+    let as = 0;
+    let pId = null;
 
     function normHandle(h) {
       return String(h || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
@@ -1690,7 +1831,7 @@
         ],
         unlockedPoses: ["idle", "combat"],
         unlockedGear: [
-          "out_y2k_track", "out_fem_skirt", "out_arm_vanguard",
+          "out_y2k_track", "out_fem_skirt",
           "bag_baguette", "head_none", "head_phones", "wpn_katana", "holo_halo"
         ],
         customForgedItems: [],
@@ -1709,19 +1850,6 @@
       };
     }
 
-    let currentUserKey = null;
-    let state = freshState("GUEST");
-    let previewGear = {};
-    let inspectedUser = null;
-    let undoStack = [];
-    let unreadChat = 0;
-    let lastChatLen = 0;
-    let lastReqLen = 0;
-    let lastFeedTop = null;
-    let activeDmFriend = null;
-    let lastDmSig = "";
-    let lastTypingSent = 0;
-
     function pushUndo() {
       try {
         undoStack.push(JSON.stringify(state));
@@ -1731,23 +1859,30 @@
 
     function undoLastAction() {
       if (!undoStack.length) return;
-      state = { ...freshState(state.username), ...JSON.parse(undoStack.pop()) };
-      persistState();
-      refreshAllUI();
-      spawnFloatingText("UNDO APPLIED", window.innerWidth / 2, 100);
+      try {
+        state = { ...freshState(state.username), ...JSON.parse(undoStack.pop()) };
+        if (state.architectAscended) grantArchitectArmory(state);
+        persistState();
+        refreshAllUI();
+        spawnFloatingText("UNDO APPLIED", window.innerWidth / 2, 100);
+      } catch {}
     }
 
     function getRig() {
-      return state.rigs?.[state.activeRigIndex || 0] || state.rigs[0];
+      if (!Array.isArray(state.rigs) || !state.rigs.length) {
+        state.rigs = freshState(state.username).rigs;
+      }
+      const idx = Math.max(0, Math.min(state.rigs.length - 1, Number(state.activeRigIndex) || 0));
+      return state.rigs[idx];
     }
 
     function allItems() {
-      return [...(state.customForgedItems || []), ...BASE_EARNABLES];
+      return [...(Array.isArray(state.customForgedItems) ? state.customForgedItems : []), ...BASE_EARNABLES];
     }
 
     function getLevel() {
       if (state.architectAscended) return { level: 100, pct: 100 };
-      const xp = Math.max(0, state.xp || 0);
+      const xp = Math.max(0, Number(state.xp) || 0);
       return {
         level: Math.floor(xp / 120) + 1,
         pct: Math.min(100, Math.round(((xp % 120) / 120) * 100))
@@ -1760,13 +1895,69 @@
         : RANKS[Math.min(9, Math.floor(getLevel().level / 10))];
     }
 
+    function isHighTierOperator(st = state) {
+      const lvl = st.architectAscended ? 100 : Math.floor((Number(st.xp) || 0) / 120) + 1;
+      const rk = st.architectAscended ? 10 : Math.min(10, Math.floor(lvl / 10) + 1);
+      return !!(st.architectAscended || lvl >= 100 || rk >= 10);
+    }
+
+    function applyPrestigeStyling(st = state) {
+      const high = isHighTierOperator(st);
+      const profBtn = document.querySelector(".prof-btn");
+      const archBadge = document.getElementById("headerArchitectBadge");
+      const rankLbl = document.getElementById("headerRankLabel");
+
+      if (profBtn) {
+        profBtn.style.borderColor = high ? "rgba(255, 255, 255, 0.72)" : "rgba(255, 255, 255, 0.15)";
+        profBtn.style.background = high
+          ? "linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(192, 132, 252, 0.14))"
+          : "rgba(255, 255, 255, 0.04)";
+        profBtn.style.boxShadow = high
+          ? "0 0 22px rgba(56, 189, 248, 0.42), 0 0 12px rgba(192, 132, 252, 0.32), inset 0 0 10px rgba(255, 255, 255, 0.14)"
+          : "none";
+      }
+
+      if (rankLbl) {
+        rankLbl.style.color = high ? "#ffffff" : "var(--txt)";
+        rankLbl.style.textShadow = high ? "0 0 12px rgba(56, 189, 248, 0.85), 0 0 20px rgba(255, 255, 255, 0.55)" : "none";
+      }
+
+      if (archBadge) {
+        archBadge.style.background = "linear-gradient(135deg, #ffffff 0%, #bae6fd 50%, #f5d0fe 100%)";
+        archBadge.style.color = "#050508";
+        archBadge.style.boxShadow = "0 0 16px rgba(255, 255, 255, 0.85), 0 0 26px rgba(56, 189, 248, 0.55)";
+      }
+    }
+
+    function grantArchitectArmory(st) {
+      const allIds = allItems().map((g) => g.id);
+      st.architectAscended = true;
+      st.xp = Math.max(Number(st.xp) || 0, 12000);
+      st.engrams = Math.max(Number(st.engrams) || 0, 99999);
+      st.fame = Math.max(Number(st.fame) || 0, 9999);
+      st.activeFrame = "Sovereign Prime";
+      st.unlockedPoses = POSES.map((p) => p.id);
+      st.unlockedGear = Array.from(new Set([...(Array.isArray(st.unlockedGear) ? st.unlockedGear : []), ...allIds]));
+
+      const activeRig = st.rigs?.[Number(st.activeRigIndex) || 0];
+      if (activeRig) {
+        activeRig.equipped = {
+          outfit: activeRig.equipped?.outfit || "ur_nova_exosuit",
+          bag: activeRig.equipped?.bag || "bag_holopack",
+          headgear: activeRig.equipped?.headgear || "head_crown",
+          weapon: activeRig.equipped?.weapon || "wpn_greatsword",
+          hologlow: activeRig.equipped?.hologlow || "holo_wings"
+        };
+      }
+    }
+
     function awardProgress(fame, eng, ev, xpOv = null) {
       const prevR = getRank().rank;
       const prevL = getLevel().level;
       const xpG = xpOv !== null ? xpOv : fame + 10;
-      state.xp = (state.xp || 0) + xpG;
-      state.fame = (state.fame || 0) + fame;
-      if (!state.architectAscended) state.engrams = (state.engrams || 0) + eng;
+      state.xp = (Number(state.xp) || 0) + xpG;
+      state.fame = (Number(state.fame) || 0) + fame;
+      if (!state.architectAscended) state.engrams = (Number(state.engrams) || 0) + eng;
       if (getRank().rank > prevR) {
         state.activeFrame = getRank().frame;
         spawnFloatingText(`RANK ${getRank().rank} UNLOCKED`, window.innerWidth / 2, 90);
@@ -1783,28 +1974,40 @@
     function toggleForgotMode(force) {
       const r = document.getElementById("authRecovBox");
       const l = document.getElementById("authLoginBox");
+      if (!r || !l) return;
       const show = typeof force === "boolean" ? force : r.style.display === "none";
       r.style.display = show ? "flex" : "none";
       l.style.display = show ? "none" : "flex";
-      document.getElementById("authErrorMsg").textContent = "";
+      const err = document.getElementById("authErrorMsg");
+      if (err) err.textContent = "";
     }
 
     async function handleAccountAuth() {
-      const u = document.getElementById("authUsername").value.trim();
-      const p = document.getElementById("authPasscode").value;
-      const rec = document.getElementById("authRecoveryPhrase").value.trim();
+      const u = document.getElementById("authUsername")?.value.trim() || "";
+      const p = document.getElementById("authPasscode")?.value || "";
+      const rec = document.getElementById("authRecoveryPhrase")?.value.trim() || "";
       const err = document.getElementById("authErrorMsg");
       if (!u || p.length < 3) {
-        err.textContent = "Enter a handle and passcode (3+ chars).";
+        if (err) err.textContent = "Enter a handle and passcode (3+ chars).";
         return;
       }
       const k = normHandle(u);
+      if (!k) {
+        if (err) err.textContent = "Use letters, numbers, _ or - in handle.";
+        return;
+      }
       const ph = await sha256Hex(p);
       const rh = rec ? await sha256Hex(rec.toLowerCase()) : "";
-      let accs = (await cloudGet("accounts")) || JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      let localAccs = {};
+      try {
+        localAccs = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      } catch {}
+      const cloudAcc = await cloudGet(`accounts/${k}`);
+      const accs = { ...localAccs, ...(cloudAcc ? { [k]: cloudAcc } : {}) };
+
       if (accs[k]) {
         if (accs[k].passHash !== ph) {
-          err.textContent = "Incorrect passcode.";
+          if (err) err.textContent = "Incorrect passcode.";
           return;
         }
       } else {
@@ -1812,29 +2015,41 @@
         localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
         await cloudPut(`accounts/${k}`, accs[k]);
       }
+
       currentUserKey = k;
       localStorage.setItem(SESSION_KEY, k);
-      const saved = (await cloudGet(`users/${k}`)) || JSON.parse(localStorage.getItem(`oo_u_${k}`) || "null");
+      let localSaved = null;
+      try {
+        localSaved = JSON.parse(localStorage.getItem(`oo_u_${k}`) || "null");
+      } catch {}
+      const cloudSaved = await cloudGet(`users/${k}`);
+      const saved = cloudSaved || localSaved;
       state = saved ? { ...freshState(u), ...saved, username: saved.username || u } : freshState(u);
       if (rh && !state.recoveryHash) state.recoveryHash = rh;
+      if (state.architectAscended) grantArchitectArmory(state);
       await persistState();
-      err.textContent = "";
-      document.getElementById("authGate").classList.add("hidden");
+      if (err) err.textContent = "";
+      document.getElementById("authGate")?.classList.add("hidden");
       refreshAllUI();
       runLiveSyncPoll(true);
     }
 
     async function handlePasswordRecovery() {
-      const k = normHandle(document.getElementById("recovHandleInput").value.trim());
-      const v = document.getElementById("recovVerifyInput").value.trim();
-      const np = document.getElementById("recovNewPassInput").value;
-      const nd = document.getElementById("recovNewDisplayInput").value.trim();
+      const k = normHandle(document.getElementById("recovHandleInput")?.value.trim() || "");
+      const v = document.getElementById("recovVerifyInput")?.value.trim() || "";
+      const np = document.getElementById("recovNewPassInput")?.value || "";
+      const nd = document.getElementById("recovNewDisplayInput")?.value.trim() || "";
       const err = document.getElementById("authErrorMsg");
       if (!k || !v || np.length < 3) {
-        err.textContent = "Fill handle, recovery phrase/key, and new passcode.";
+        if (err) err.textContent = "Fill handle, recovery phrase/key, and new passcode.";
         return;
       }
-      const accs = (await cloudGet("accounts")) || JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      let localAccs = {};
+      try {
+        localAccs = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      } catch {}
+      const cloudAcc = await cloudGet(`accounts/${k}`);
+      const accs = { ...localAccs, ...(cloudAcc ? { [k]: cloudAcc } : {}) };
       const vh = await sha256Hex(v.toLowerCase());
       const rh = await sha256Hex(v);
       const archH = [
@@ -1842,7 +2057,7 @@
         ...(SARAHI_SECRET_PHRASE ? [await sha256Hex(SARAHI_SECRET_PHRASE)] : [])
       ];
       if (accs[k]?.recoveryHash !== vh && !archH.includes(vh) && !archH.includes(rh)) {
-        err.textContent = "Recovery check failed.";
+        if (err) err.textContent = "Recovery check failed.";
         return;
       }
       accs[k] = {
@@ -1854,26 +2069,36 @@
       await cloudPut(`accounts/${k}`, accs[k]);
       currentUserKey = k;
       localStorage.setItem(SESSION_KEY, k);
-      const saved = (await cloudGet(`users/${k}`)) || JSON.parse(localStorage.getItem(`oo_u_${k}`) || "null");
+      let localSaved = null;
+      try {
+        localSaved = JSON.parse(localStorage.getItem(`oo_u_${k}`) || "null");
+      } catch {}
+      const cloudSaved = await cloudGet(`users/${k}`);
+      const saved = cloudSaved || localSaved;
       state = { ...freshState(accs[k].displayName), ...(saved || {}), username: accs[k].displayName };
+      if (state.architectAscended) grantArchitectArmory(state);
       await persistState();
       toggleForgotMode(false);
-      document.getElementById("authGate").classList.add("hidden");
+      document.getElementById("authGate")?.classList.add("hidden");
       refreshAllUI();
     }
 
     async function updateDisplayHandle() {
-      const v = document.getElementById("selfDisplayHandleInput").value.trim();
+      const inp = document.getElementById("selfDisplayHandleInput");
+      const v = inp?.value.trim() || "";
       if (!v || !currentUserKey) return;
       pushUndo();
       state.username = v;
-      const accs = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      let accs = {};
+      try {
+        accs = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      } catch {}
       if (accs[currentUserKey]) {
         accs[currentUserKey].displayName = v;
         localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
         await cloudPut(`accounts/${currentUserKey}`, accs[currentUserKey]);
       }
-      document.getElementById("selfDisplayHandleInput").value = "";
+      if (inp) inp.value = "";
       await persistState();
       updateHeader();
       openProfileModal("self");
@@ -1881,32 +2106,46 @@
 
     function logoutUser() {
       localStorage.removeItem(SESSION_KEY);
-      document.getElementById("authPasscode").value = "";
-      document.getElementById("authGate").classList.remove("hidden");
+      const pass = document.getElementById("authPasscode");
+      if (pass) pass.value = "";
+      document.getElementById("authGate")?.classList.remove("hidden");
     }
 
-    function resumeSession() {
+    async function resumeSession() {
       const k = localStorage.getItem(SESSION_KEY);
       if (!k) return;
-      const accs = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
-      const raw = localStorage.getItem(`oo_u_${k}`);
-      if (accs[k] && raw) {
+      let accs = {};
+      let raw = null;
+      try {
+        accs = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+        raw = JSON.parse(localStorage.getItem(`oo_u_${k}`) || "null");
+      } catch {}
+      const cloudSaved = await cloudGet(`users/${k}`);
+      const saved = cloudSaved || raw;
+      if (saved || accs[k]) {
+        const displayName = saved?.username || accs[k]?.displayName || k;
         currentUserKey = k;
-        state = { ...freshState(accs[k].displayName), ...JSON.parse(raw) };
-        document.getElementById("authGate").classList.add("hidden");
+        state = { ...freshState(displayName), ...(saved || {}), username: displayName };
+        if (state.architectAscended) grantArchitectArmory(state);
+        document.getElementById("authGate")?.classList.add("hidden");
+        refreshAllUI();
+        runLiveSyncPoll(true);
       }
     }
 
     async function persistState(toast = false) {
       if (!currentUserKey) return;
       state.lastSeen = Date.now();
-      localStorage.setItem(`oo_u_${currentUserKey}`, JSON.stringify(state));
+      try {
+        localStorage.setItem(`oo_u_${currentUserKey}`, JSON.stringify(state));
+      } catch {}
       if (FIREBASE_DB_URL) await cloudPut(`users/${currentUserKey}`, state);
       if (toast) spawnFloatingText("SYNCED", window.innerWidth / 2, 95);
     }
 
     async function verifyArchitectKey(ev) {
-      const raw = document.getElementById("architectKeyInput").value.trim();
+      const inp = document.getElementById("architectKeyInput");
+      const raw = inp?.value.trim() || "";
       if (!ARCHITECT_USERS.includes(normHandle(state.username))) {
         return alert("Architect signature restricted.");
       }
@@ -1916,17 +2155,18 @@
         SARAHI_SECRET_PHRASE ? await sha256Hex(SARAHI_SECRET_PHRASE) : ""
       ];
       if (!valid.includes(h)) return alert("Invalid key.");
-      document.getElementById("architectKeyInput").value = "";
-      state.architectAscended = true;
-      state.xp = Math.max(state.xp || 0, 12000);
-      state.activeFrame = "Sovereign Prime";
-      state.unlockedPoses = POSES.map((p) => p.id);
-      state.unlockedGear = allItems().map((g) => g.id);
+      if (inp) inp.value = "";
+      previewGear = {};
+      const prevBan = document.getElementById("previewBanner");
+      if (prevBan) prevBan.style.display = "none";
+      grantArchitectArmory(state);
       const rb = document.getElementById("architectRibbon");
-      rb.classList.remove("active");
-      void rb.offsetWidth;
-      rb.classList.add("active");
-      persistState();
+      if (rb) {
+        rb.classList.remove("active");
+        void rb.offsetWidth;
+        rb.classList.add("active");
+      }
+      await persistState();
       refreshAllUI();
       openProfileModal("self");
     }
@@ -1937,14 +2177,14 @@
         localStorage.setItem(FRIENDS_KEY, JSON.stringify(c));
         return {
           requests: Array.isArray(c.requests) ? c.requests : [],
-          accepted: c.accepted || {}
+          accepted: c.accepted && typeof c.accepted === "object" ? c.accepted : {}
         };
       }
       try {
         const p = JSON.parse(localStorage.getItem(FRIENDS_KEY) || '{"requests":[],"accepted":{}}');
         return {
           requests: Array.isArray(p.requests) ? p.requests : [],
-          accepted: p.accepted || {}
+          accepted: p.accepted && typeof p.accepted === "object" ? p.accepted : {}
         };
       } catch {
         return { requests: [], accepted: {} };
@@ -1953,7 +2193,7 @@
 
     async function sendFriendRequestByInput(ev) {
       const inp = document.getElementById("friendHandleInput");
-      const t = inp.value.trim();
+      const t = inp?.value.trim() || "";
       if (!t) return;
       inp.value = "";
       const mk = normHandle(state.username);
@@ -1964,7 +2204,7 @@
       if (g.requests.some((r) => normHandle(r.from) === mk && normHandle(r.to) === tk)) return alert("Request pending.");
       g.requests.push({ id: "req_" + Date.now(), from: state.username, to: t });
       localStorage.setItem(FRIENDS_KEY, JSON.stringify(g));
-      renderFriendsPanel();
+      await renderFriendsPanel(true);
       spawnFloatingText(`SENT → ${t.toUpperCase()}`, ev?.clientX, ev?.clientY);
       if (FIREBASE_DB_URL) await cloudPut("friends", g);
     }
@@ -1982,43 +2222,65 @@
         awardProgress(25, 20, ev, 35);
       }
       localStorage.setItem(FRIENDS_KEY, JSON.stringify(g));
-      renderFriendsPanel();
+      await renderFriendsPanel(true);
       if (FIREBASE_DB_URL) await cloudPut("friends", g);
     }
 
-    async function renderFriendsPanel() {
+    async function renderFriendsPanel(force = false) {
+      const incBox = document.getElementById("incomingRequestsList");
+      const frBox = document.getElementById("friendsRosterList");
+      if (!incBox || !frBox) return;
+
+      const activeEl = document.activeElement;
+      if (!force && activeEl && activeEl.id === "friendHandleInput" && activeEl.value.length > 0) {
+        return;
+      }
+
+      const now = Date.now();
+      if (!force && now - lastFriendsRenderTime < 3000) return;
+      lastFriendsRenderTime = now;
+
       const g = await loadFriends();
       const mk = normHandle(state.username);
       const inc = g.requests.filter((r) => normHandle(r.to) === mk);
       const fr = g.accepted[mk] || [];
-      document.getElementById("reqBadgeCount").textContent = inc.length ? `(${inc.length})` : "";
+      const reqBadge = document.getElementById("reqBadgeCount");
+      if (reqBadge) reqBadge.textContent = inc.length ? `(${inc.length})` : "";
+
       const pill = document.getElementById("dockSocialUnreadPill");
       const tot = unreadChat + inc.length;
       if (pill) {
         pill.style.display = tot > 0 ? "inline-block" : "none";
         pill.textContent = String(tot);
       }
-      const incBox = document.getElementById("incomingRequestsList");
-      incBox.innerHTML = inc.length ? "" : `<div class="sub">No requests</div>`;
-      inc.forEach((r) => {
-        const d = document.createElement("div");
-        d.className = "row-item incoming-anim";
-        d.innerHTML = `<span><strong>${esc(r.from)}</strong></span><div style="display:flex;gap:4px"><button class="btn btn-sm btn-primary" onclick="respondFriend('${r.id}',true,event)">Accept</button><button class="btn btn-sm" onclick="respondFriend('${r.id}',false,event)">×</button></div>`;
-        incBox.appendChild(d);
-      });
-      const frBox = document.getElementById("friendsRosterList");
-      frBox.innerHTML = fr.length ? "" : `<div class="sub">No friends yet</div>`;
-      for (const f of fr) {
-        let on = false;
-        if (FIREBASE_DB_URL) {
-          const rem = await cloudGet(`users/${normHandle(f)}`);
-          if (rem?.lastSeen && Date.now() - Number(rem.lastSeen) < 18000) on = true;
-        }
-        const d = document.createElement("div");
-        d.className = "row-item";
-        d.innerHTML = `<span><span class="dot ${on ? "on" : "off"}"></span><strong>${esc(f)}</strong></span><div style="display:flex;gap:4px"><button class="btn btn-sm btn-primary" onclick="openDm('${esc(f)}')">DM</button><button class="btn btn-sm" onclick="openProfileModal('${esc(f)}')">Card</button></div>`;
-        frBox.appendChild(d);
+
+      const nextIncHtml = inc.length
+        ? inc.map((r) => `<div class="row-item incoming-anim"><span><strong>${esc(r.from)}</strong></span><div style="display:flex;gap:4px"><button class="btn btn-sm btn-primary" onclick="respondFriend('${r.id}',true,event)">Accept</button><button class="btn btn-sm" onclick="respondFriend('${r.id}',false,event)">×</button></div></div>`).join("")
+        : `<div class="sub">No requests</div>`;
+      if (incBox.innerHTML !== nextIncHtml) incBox.innerHTML = nextIncHtml;
+
+      if (!fr.length) {
+        const emptyHtml = `<div class="sub">No friends yet</div>`;
+        if (frBox.innerHTML !== emptyHtml) frBox.innerHTML = emptyHtml;
+        return;
       }
+
+      const rows = await Promise.all(
+        fr.map(async (f) => {
+          const fk = normHandle(f);
+          let on = !!lastFriendStatusCache[fk];
+          if (FIREBASE_DB_URL && (force || now - (lastFriendStatusCache[fk + "_ts"] || 0) > 6000)) {
+            const rem = await cloudGet(`users/${fk}`);
+            on = !!(rem?.lastSeen && Date.now() - Number(rem.lastSeen) < 18000);
+            lastFriendStatusCache[fk] = on;
+            lastFriendStatusCache[fk + "_ts"] = Date.now();
+          }
+          const isOpenDm = activeDmFriend && normHandle(activeDmFriend) === fk;
+          return `<div class="row-item ${isOpenDm ? "active" : ""}"><span><span class="dot ${on ? "on" : "off"}"></span><strong>${esc(f)}</strong></span><div style="display:flex;gap:4px"><button class="btn btn-sm btn-primary" onclick="openDm('${esc(f)}')">DM</button><button class="btn btn-sm" onclick="openProfileModal('${esc(f)}')">Card</button></div></div>`;
+        })
+      );
+      const nextFrHtml = rows.join("");
+      if (frBox.innerHTML !== nextFrHtml) frBox.innerHTML = nextFrHtml;
     }
 
     function dmThreadId(a, b) {
@@ -2058,25 +2320,32 @@
     function openDm(friend) {
       activeDmFriend = friend;
       lastDmSig = "";
+      lastDmRenderTime = 0;
       const w = document.getElementById("dmMiniWidget");
+      if (!w) return;
       w.style.display = "flex";
       w.classList.remove("min");
-      document.getElementById("dmMinimizeBtn").textContent = "−";
-      document.getElementById("dmMiniTitle").textContent = `🔒 AES-GCM // ${friend.toUpperCase()}`;
-      renderDmStrip();
+      const minBtn = document.getElementById("dmMinimizeBtn");
+      if (minBtn) minBtn.textContent = "−";
+      const titleEl = document.getElementById("dmMiniTitle");
+      if (titleEl) titleEl.textContent = `🔒 AES-GCM // ${friend.toUpperCase()}`;
+      safeRenderDmStrip(true);
       pollDmTyping();
     }
 
     function toggleDmMiniCollapse() {
       const w = document.getElementById("dmMiniWidget");
+      if (!w) return;
       const m = w.classList.toggle("min");
-      document.getElementById("dmMinimizeBtn").textContent = m ? "+" : "−";
+      const minBtn = document.getElementById("dmMinimizeBtn");
+      if (minBtn) minBtn.textContent = m ? "+" : "−";
     }
 
     function closeDmMiniWidget() {
       activeDmFriend = null;
       lastDmSig = "";
-      document.getElementById("dmMiniWidget").style.display = "none";
+      const w = document.getElementById("dmMiniWidget");
+      if (w) w.style.display = "none";
     }
 
     async function notifyDmTyping() {
@@ -2114,30 +2383,58 @@
       try {
         list = JSON.parse(localStorage.getItem(key) || "[]");
       } catch {}
-      list.push({
+      const msgObj = {
         id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
         sender: state.username,
         ivB64: enc.ivB64,
         cipherB64: enc.cipherB64
-      });
+      };
+      list.push(msgObj);
       list = list.slice(-30);
       localStorage.setItem(key, JSON.stringify(list));
+      lastDmSig = "";
       await renderDmStrip(list);
       if (FIREBASE_DB_URL) await cloudPut(`dms/${tid}`, list);
     }
 
     async function sendEncryptedDm() {
+      if (isSendingDm) return;
       const i = document.getElementById("dmMiniInput");
-      const p = i.value.trim();
-      if (!p) return;
+      const p = i?.value.trim();
+      if (!p || !activeDmFriend) return;
+      isSendingDm = true;
       i.value = "";
-      await dispatchDm(p);
+      try {
+        await dispatchDm(p);
+      } finally {
+        isSendingDm = false;
+        i.focus();
+      }
     }
 
     async function pingStanceInDm() {
-      if (activeDmFriend) {
-        await dispatchDm(`[POSE: ${(getRig().pose || "idle").toUpperCase()}]`);
+      if (activeDmFriend && !isSendingDm) {
+        isSendingDm = true;
+        try {
+          await dispatchDm(`[POSE: ${(getRig().pose || "idle").toUpperCase()}]`);
+        } finally {
+          isSendingDm = false;
+        }
       }
+    }
+
+    async function safeRenderDmStrip(force = false) {
+      if (!activeDmFriend || isSendingDm) return;
+      const w = document.getElementById("dmMiniWidget");
+      if (!w || w.classList.contains("min")) return;
+      const activeEl = document.activeElement;
+      if (!force && activeEl && activeEl.id === "dmMiniInput" && activeEl.value.length > 0) {
+        return;
+      }
+      const now = Date.now();
+      if (!force && now - lastDmRenderTime < 1400) return;
+      lastDmRenderTime = now;
+      await renderDmStrip();
     }
 
     async function renderDmStrip(ov = null) {
@@ -2165,7 +2462,8 @@
       if (sig === lastDmSig && !ov) return;
       lastDmSig = sig;
       if (!recent.length) {
-        strip.innerHTML = `<div class="sub">Encrypted channel with ${esc(activeDmFriend)}.</div>`;
+        const emptyHtml = `<div class="sub">Encrypted channel with ${esc(activeDmFriend)}.</div>`;
+        if (strip.innerHTML !== emptyHtml) strip.innerHTML = emptyHtml;
         return;
       }
       const lines = await Promise.all(
@@ -2173,8 +2471,9 @@
       );
       const html = lines.join("");
       if (strip.innerHTML !== html) {
+        const nearBottom = strip.scrollHeight - strip.scrollTop - strip.clientHeight < 28;
         strip.innerHTML = html;
-        strip.scrollTop = strip.scrollHeight;
+        if (nearBottom || ov) strip.scrollTop = strip.scrollHeight;
       }
     }
 
@@ -2182,61 +2481,78 @@
       unreadChat = 0;
       const b = document.getElementById("chatUnreadBadge");
       if (b) b.style.display = "none";
-      renderFriendsPanel();
+      const pill = document.getElementById("dockSocialUnreadPill");
+      const incCount = parseInt((document.getElementById("reqBadgeCount")?.textContent || "").replace(/[^0-9]/g, ""), 10) || 0;
+      if (pill) {
+        pill.style.display = incCount > 0 ? "inline-block" : "none";
+        if (incCount > 0) pill.textContent = String(incCount);
+      }
     }
 
     async function runLiveSyncPoll(init = false) {
-      if (!currentUserKey) return;
-      await persistState(false);
-      if (FIREBASE_DB_URL) {
-        const msgs = await getChat();
-        if (Array.isArray(msgs)) {
-          if (!init && msgs.length > lastChatLen) {
-            const fr = msgs.slice(lastChatLen).filter((m) => normHandle(m.sender) !== currentUserKey);
-            if (fr.length) {
-              unreadChat += fr.length;
-              const b = document.getElementById("chatUnreadBadge");
-              if (b) {
-                b.textContent = `+${unreadChat}`;
-                b.style.display = "inline-block";
+      if (!currentUserKey || isSyncPolling) return;
+      isSyncPolling = true;
+      try {
+        await persistState(false);
+        const dockChat = document.getElementById("dock-chat");
+        const chatVisible = dockChat && dockChat.style.display !== "none";
+        const subChatVisible = chatVisible && document.getElementById("socialSubChat")?.style.display !== "none";
+
+        if (FIREBASE_DB_URL) {
+          const msgs = await getChat();
+          if (Array.isArray(msgs)) {
+            if (!init && msgs.length > lastChatLen) {
+              const fr = msgs.slice(lastChatLen).filter((m) => normHandle(m.sender) !== currentUserKey);
+              if (fr.length && !subChatVisible) {
+                unreadChat += fr.length;
+                const b = document.getElementById("chatUnreadBadge");
+                if (b) {
+                  b.textContent = `+${unreadChat}`;
+                  b.style.display = "inline-block";
+                }
               }
             }
+            lastChatLen = msgs.length;
+            localStorage.setItem(CHAT_KEY, JSON.stringify(msgs));
+            if (subChatVisible) await renderMessenger();
           }
-          lastChatLen = msgs.length;
-          localStorage.setItem(CHAT_KEY, JSON.stringify(msgs));
-          if (document.getElementById("dock-chat").style.display !== "none") renderMessenger();
-        }
-        const fp = await getFeed();
-        if (Array.isArray(fp)) {
-          const top = fp[0]?.id || null;
-          localStorage.setItem(FEED_KEY, JSON.stringify(fp));
-          if (!init && top && top !== lastFeedTop) {
-            lastFeedTop = top;
-            if (document.getElementById("view-feed").style.display !== "none") renderFeed(fp);
+
+          const fp = await getFeed();
+          if (Array.isArray(fp)) {
+            const top = fp[0]?.id || null;
+            localStorage.setItem(FEED_KEY, JSON.stringify(fp));
+            if (!init && top && top !== lastFeedTop) {
+              lastFeedTop = top;
+              if (document.getElementById("view-feed")?.style.display !== "none") renderFeed(fp);
+            }
           }
         }
-      }
-      const g = await loadFriends();
-      const inc = g.requests.filter((r) => normHandle(r.to) === currentUserKey);
-      if (!init && inc.length > lastReqLen) {
-        spawnFloatingText("NEW FRIEND REQUEST", window.innerWidth - 170, 130);
-      }
-      lastReqLen = inc.length;
-      renderFriendsPanel();
-      if (activeDmFriend && document.getElementById("dock-chat").style.display !== "none") {
-        await renderDmStrip();
-        await pollDmTyping();
+
+        const g = await loadFriends();
+        const inc = g.requests.filter((r) => normHandle(r.to) === currentUserKey);
+        if (!init && inc.length > lastReqLen) {
+          spawnFloatingText("NEW FRIEND REQUEST", window.innerWidth - 170, 130);
+        }
+        lastReqLen = inc.length;
+
+        const pill = document.getElementById("dockSocialUnreadPill");
+        const tot = unreadChat + inc.length;
+        if (pill) {
+          pill.style.display = tot > 0 ? "inline-block" : "none";
+          pill.textContent = String(tot);
+        }
+
+        if (chatVisible) {
+          await renderFriendsPanel(false);
+          if (activeDmFriend) {
+            await safeRenderDmStrip(false);
+            await pollDmTyping();
+          }
+        }
+      } finally {
+        isSyncPolling = false;
       }
     }
-
-    let avaTick = 0;
-    let avaYaw = 0;
-    let orbitOn = false;
-    let activeFilter = "all";
-    let typeCombo = 0;
-    let isDraggingRig = false;
-    let dragStartX = 0;
-    let dragStartYaw = 0;
 
     function setYaw(d) {
       avaYaw = ((Number(d) || 0) + 540) % 360 - 180;
@@ -2246,7 +2562,8 @@
 
     function toggleAutoOrbit() {
       orbitOn = !orbitOn;
-      document.getElementById("autoOrbitBtn").textContent = `Orbit: ${orbitOn ? "ON" : "OFF"}`;
+      const btn = document.getElementById("autoOrbitBtn");
+      if (btn) btn.textContent = `Orbit: ${orbitOn ? "ON" : "OFF"}`;
     }
 
     function slotItem(s) {
@@ -2259,7 +2576,8 @@
       pushUndo();
       getRig().equipped[s] = "none";
       delete previewGear[s];
-      document.getElementById("previewBanner").style.display = "none";
+      const prevBan = document.getElementById("previewBanner");
+      if (prevBan) prevBan.style.display = "none";
       persistState();
       renderAvatarStudio();
     }
@@ -2274,7 +2592,8 @@
         hologlow: "none"
       };
       previewGear = {};
-      document.getElementById("previewBanner").style.display = "none";
+      const prevBan = document.getElementById("previewBanner");
+      if (prevBan) prevBan.style.display = "none";
       persistState();
       renderAvatarStudio();
     }
@@ -2282,7 +2601,8 @@
     function cycleUnlockedStance() {
       const r = getRig();
       const u = state.architectAscended ? POSES.map((p) => p.id) : state.unlockedPoses;
-      r.pose = u[(u.indexOf(r.pose) + 1) % u.length];
+      if (!u.length) return;
+      r.pose = u[(u.indexOf(r.pose) + 1 + u.length) % u.length];
       persistState();
       renderAvatarStudio();
     }
@@ -2293,11 +2613,12 @@
       cvs.addEventListener("pointerdown", (e) => {
         isDraggingRig = true;
         orbitOn = false;
-        document.getElementById("autoOrbitBtn").textContent = "Orbit: OFF";
+        const btn = document.getElementById("autoOrbitBtn");
+        if (btn) btn.textContent = "Orbit: OFF";
         dragStartX = e.clientX;
         dragStartYaw = avaYaw;
         cvs.style.cursor = "grabbing";
-        cvs.setPointerCapture(e.pointerId);
+        try { cvs.setPointerCapture(e.pointerId); } catch {}
       });
       cvs.addEventListener("pointermove", (e) => {
         if (!isDraggingRig) return;
@@ -2329,16 +2650,30 @@
       return `rgb(${r},${g},${b})`;
     }
 
+    function getAudioLevel() {
+      if (!analyserNode || !jazzPlaying || !freqData) return 0;
+      analyserNode.getByteFrequencyData(freqData);
+      let s = 0;
+      for (let i = 0; i < 8; i++) s += freqData[i];
+      const v = s / (8 * 255);
+      document.querySelectorAll("#eqBars span").forEach((sp, i) => {
+        sp.style.height = `${Math.max(3, Math.min(13, Math.round(3 + v * 11 * ((i % 2) + 0.6))))}px`;
+      });
+      return v;
+    }
+
     function drawAvatarRig(cvs, scale = 1, studio = false) {
       if (!cvs) return;
       const dpr = window.devicePixelRatio || 1;
       const w = cvs.clientWidth || parseInt(cvs.width, 10);
       const h = cvs.clientHeight || parseInt(cvs.height, 10);
+      if (!w || !h) return;
       if (cvs.width !== Math.round(w * dpr) || cvs.height !== Math.round(h * dpr)) {
         cvs.width = Math.round(w * dpr);
         cvs.height = Math.round(h * dpr);
       }
       const ctx = cvs.getContext("2d");
+      if (!ctx) return;
       ctx.save();
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, w, h);
@@ -2352,7 +2687,9 @@
       const hair = rig.hairStyle || "pixie";
       const outId = slotItem("outfit");
       const outMeta = allItems().find((i) => i.id === outId);
-      const isPrest = !!outMeta?.prestige;
+      const isPrest = !!(outMeta?.prestige || outMeta?.ultraRare);
+      const isUltra = !!outMeta?.ultraRare;
+      const highTier = isHighTierOperator(state);
       const yaw = ((studio ? avaYaw : Math.sin(t * 0.015) * 20) * Math.PI) / 180;
       const cy = Math.cos(yaw);
       const sy = Math.sin(yaw);
@@ -2361,6 +2698,23 @@
       const ac = rig.accColor || "#facc15";
       const gc = rig.glowColor || "#38bdf8";
       const pulse = getAudioLevel() * 8 + (typeCombo >= 10 ? Math.min(8, typeCombo * 0.25) : 0);
+
+      const isArmor = [
+        "out_arm_vanguard", "out_arm_aegis", "out_arm_titan",
+        "ur_valkyrie_solar", "ur_leviathan_plate", "ur_oni_shogun", "ur_nova_exosuit"
+      ].includes(outId);
+
+      if (highTier || isPrest) {
+        const auraR = (isUltra || highTier ? 96 : 78) + Math.sin(t * 0.05) * 5;
+        const aura = ctx.createRadialGradient(0, -4, 6, 0, -4, auraR);
+        aura.addColorStop(0, isUltra ? "rgba(250, 204, 21, 0.28)" : (highTier ? "rgba(192, 132, 252, 0.3)" : "rgba(56, 189, 248, 0.2)"));
+        aura.addColorStop(0.55, "rgba(56, 189, 248, 0.14)");
+        aura.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, -4, auraR, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       const sw = frame === "frame1" ? 24 : (frame === "frame3" ? 18 : 21);
       const ww = frame === "frame3" ? 13 : (frame === "frame1" ? 20 : 16);
@@ -2413,15 +2767,16 @@
         rh = { x: 12, y: 8, z: 20 };
       }
 
-      ctx.strokeStyle = gc;
-      ctx.shadowColor = gc;
-      ctx.shadowBlur = 10;
-      ctx.lineWidth = isPrest || state.architectAscended ? 2.3 : 1.7;
+      ctx.strokeStyle = isUltra ? "#facc15" : (highTier ? "#ffffff" : gc);
+      ctx.shadowColor = isUltra ? "#facc15" : (highTier ? "#38bdf8" : gc);
+      ctx.shadowBlur = highTier || isUltra ? 22 : 10;
+      ctx.lineWidth = highTier || isPrest ? 2.5 : 1.7;
       ctx.beginPath();
       ctx.ellipse(0, 108, 54 + br * 2 + pulse, 14 + pulse * 0.25, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = highTier ? "#f5d0fe" : gc;
+      ctx.lineWidth = highTier ? 1.5 : 1;
       ctx.beginPath();
       ctx.ellipse(0, 108, 38 + pulse * 0.5, 9.5, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -2436,12 +2791,14 @@
       ctx.shadowBlur = 0;
 
       const holo = slotItem("hologlow");
-      if (holo === "holo_halo" || state.architectAscended) {
+      if (holo === "holo_halo" || (highTier && holo === "none")) {
         ctx.save();
         ctx.translate(0, fy - 46);
         ctx.rotate(t * 0.02);
-        ctx.strokeStyle = gc;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = highTier ? "#ffffff" : gc;
+        ctx.shadowColor = highTier ? "#c084fc" : gc;
+        ctx.shadowBlur = highTier ? 16 : 6;
+        ctx.lineWidth = highTier ? 2.4 : 2;
         ctx.beginPath();
         ctx.ellipse(0, 0, 36, 10, 0.2, 0, Math.PI * 2);
         ctx.stroke();
@@ -2450,43 +2807,136 @@
 
       if (holo === "holo_wings") {
         ctx.strokeStyle = gc;
-        ctx.lineWidth = 2;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = highTier ? 18 : 8;
+        ctx.lineWidth = 2.2;
         const fl = Math.sin(t * 0.07) * 7;
         [-1, 1].forEach((d) => {
           const r = p3(d * 14, fy - 12, -8, yaw);
-          const tp = p3(d * 62, fy - 48 + fl, -20, yaw);
-          const lw = p3(d * 50, fy + 12, -16, yaw);
+          const tp = p3(d * 66, fy - 52 + fl, -20, yaw);
+          const mid = p3(d * 48, fy - 16 + fl * 0.5, -14, yaw);
+          const lw = p3(d * 52, fy + 18, -16, yaw);
           ctx.beginPath();
           ctx.moveTo(r.x, r.y);
-          ctx.quadraticCurveTo(tp.x, tp.y, lw.x, lw.y);
+          ctx.quadraticCurveTo(tp.x, tp.y, mid.x, mid.y);
+          ctx.lineTo(lw.x, lw.y);
+          ctx.closePath();
           ctx.stroke();
         });
+        ctx.shadowBlur = 0;
       }
 
       if (holo === "holo_shards") {
-        for (let i = 0; i < 5; i++) {
-          const a = t * 0.045 + (i * Math.PI * 2) / 5 + yaw;
-          const sp = p3(Math.cos(a) * 54, fy + Math.sin(i + t * 0.05) * 12, Math.sin(a) * 54, 0);
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = highTier ? 14 : 6;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 6; i++) {
+          const a = t * 0.045 + (i * Math.PI * 2) / 6 + yaw;
+          const sp = p3(Math.cos(a) * 56, fy + Math.sin(i + t * 0.05) * 14, Math.sin(a) * 56, 0);
+          const sz = 6.5 * sp.sc;
           ctx.fillStyle = gc;
           ctx.beginPath();
-          ctx.arc(sp.x, sp.y, 4 * sp.sc, 0, Math.PI * 2);
+          ctx.moveTo(sp.x, sp.y - sz);
+          ctx.lineTo(sp.x + sz * 0.7, sp.y);
+          ctx.lineTo(sp.x, sp.y + sz);
+          ctx.lineTo(sp.x - sz * 0.7, sp.y);
+          ctx.closePath();
           ctx.fill();
+          ctx.stroke();
         }
+        ctx.shadowBlur = 0;
       }
 
       ctx.save();
       ctx.translate(0, fy);
       ctx.rotate(tilt);
 
-      if (!back && (outId === "out_prestige_mantle" || outId === "out_prestige_empress")) {
+      if (outId === "ur_chronos_regalia") {
+        ctx.save();
+        const wh = p3(0, -14, -14, yaw);
+        ctx.translate(wh.x, wh.y);
+        ctx.rotate(t * 0.025);
+        ctx.strokeStyle = "#facc15";
+        ctx.shadowColor = "#facc15";
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 38 * wh.sc, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let sp = 0; sp < 8; sp++) {
+          const ang = (sp * Math.PI) / 4;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * 14 * wh.sc, Math.sin(ang) * 14 * wh.sc);
+          ctx.lineTo(Math.cos(ang) * 38 * wh.sc, Math.sin(ang) * 38 * wh.sc);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (outId === "ur_cyber_kitsune") {
+        [-1, 1].forEach((side) => {
+          for (let tl = 0; tl < 3; tl++) {
+            const wave = Math.sin(t * 0.09 + tl + side) * 8;
+            const root = p3(side * 8, 22, -10, yaw);
+            const ctrl = p3(side * (34 + tl * 10), 6 + wave, -18, yaw);
+            const tip = p3(side * (48 + tl * 12), -24 + wave, -24, yaw);
+            ctx.strokeStyle = tl % 2 === 0 ? gc : "#ffffff";
+            ctx.shadowColor = gc;
+            ctx.shadowBlur = 14;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(root.x, root.y);
+            ctx.quadraticCurveTo(ctrl.x, ctrl.y, tip.x, tip.y);
+            ctx.stroke();
+          }
+        });
+        ctx.shadowBlur = 0;
+      } else if (outId === "ur_nova_exosuit") {
+        [-1, 1].forEach((d) => {
+          const jetTop = p3(d * 18, -32, -12, yaw);
+          const jetOut = p3(d * 34, -46 + Math.sin(t * 0.12) * 3, -16, yaw);
+          const jetBot = p3(d * 16, -8, -10, yaw);
+          ctx.fillStyle = shade(oc, 0.6);
+          ctx.strokeStyle = gc;
+          ctx.shadowColor = gc;
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(jetTop.x, jetTop.y);
+          ctx.lineTo(jetOut.x, jetOut.y);
+          ctx.lineTo(jetBot.x, jetBot.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.shadowBlur = 0;
+      } else if (outId === "ur_void_shroud") {
+        const vr = p3(0, -6, -10, yaw);
+        ctx.strokeStyle = "#c084fc";
+        ctx.shadowColor = "#c084fc";
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(vr.x, vr.y, 48 * vr.sc, 20 * vr.sc, Math.sin(t * 0.03) * 0.25, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      if (!back && [
+        "out_prestige_mantle", "out_prestige_empress", "ur_void_shroud",
+        "ur_leviathan_plate", "ur_phantom_trench", "ur_monarch_robes"
+      ].includes(outId)) {
         const cw = Math.sin(t * 0.08) * 6;
-        const c1 = p3(-sw + 1, -22, -7, yaw);
-        const c2 = p3(sw - 1, -22, -7, yaw);
-        const c3 = p3(hw + 16, 90 + cw, -20, yaw);
-        const c4 = p3(-hw - 16, 90 - cw, -20, yaw);
-        ctx.fillStyle = shade(oc, 0.72);
-        ctx.strokeStyle = gc;
-        ctx.lineWidth = 2;
+        const extY = ["out_prestige_empress", "ur_monarch_robes"].includes(outId) ? 106 : 94;
+        const extX = ["ur_void_shroud", "ur_monarch_robes"].includes(outId) ? 26 : 18;
+        const c1 = p3(-sw - 2, -22, -7, yaw);
+        const c2 = p3(sw + 2, -22, -7, yaw);
+        const c3 = p3(hw + extX, extY + cw, -22, yaw);
+        const c4 = p3(-hw - extX, extY - cw, -22, yaw);
+        ctx.fillStyle = outId === "ur_void_shroud" ? "rgba(18, 12, 34, 0.92)" : shade(oc, 0.72);
+        ctx.strokeStyle = isUltra ? "#ffffff" : gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = isUltra ? 14 : 6;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(c1.x, c1.y);
         ctx.lineTo(c2.x, c2.y);
@@ -2495,18 +2945,27 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        ctx.shadowBlur = 0;
       }
 
       const hasOut = !!(outId && outId !== "none");
-      const hasPants = hasOut && !["out_fem_skirt", "out_fem_slip", "out_prestige_ballgown", "out_prestige_empress"].includes(outId);
-      const pCol = outId === "out_lux_suit" ? shade(oc, 0.85) : (hasPants ? shade(oc, 0.65) : "#cbd5e1");
+      const skirtStyle = [
+        "out_fem_skirt", "out_fem_slip", "out_prestige_ballgown",
+        "out_prestige_empress", "ur_prism_gown", "ur_cyber_kitsune"
+      ].includes(outId);
+      const isCargo = outId === "out_y2k_track";
+      const isTrouser = ["out_lux_suit", "ur_chronos_regalia", "ur_phantom_trench"].includes(outId);
+      const pCol = !hasOut
+        ? "#1e293b"
+        : (isTrouser ? shade(oc, 0.85) : (!skirtStyle ? shade(oc, 0.65) : "#cbd5e1"));
 
       [
         { h: p3(-10, 34, 0, yaw), f: p3(lf.x, lf.y, lf.z, yaw) },
         { h: p3(10, 34, 0, yaw), f: p3(rf.x, rf.y, rf.z, yaw) }
       ].sort((a, b) => b.f.z - a.f.z).forEach((l) => {
+        const legW = isArmor ? 14 : (isCargo ? 13.5 : (isTrouser ? 10.5 : 11));
         ctx.strokeStyle = "#090a0f";
-        ctx.lineWidth = 11 * l.f.sc;
+        ctx.lineWidth = legW * l.f.sc;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(l.h.x, l.h.y);
@@ -2514,14 +2973,34 @@
         ctx.stroke();
 
         ctx.strokeStyle = pCol;
-        ctx.lineWidth = 7.8 * l.f.sc;
+        ctx.lineWidth = (legW - 3.2) * l.f.sc;
         ctx.beginPath();
         ctx.moveTo(l.h.x, l.h.y);
         ctx.lineTo(l.f.x, l.f.y);
         ctx.stroke();
 
-        ctx.fillStyle = ac;
-        ctx.fillRect(l.f.x - 6 * l.f.sc, l.f.y - 5 * l.f.sc, 12 * l.f.sc, 9 * l.f.sc);
+        if (isArmor) {
+          const midX = (l.h.x + l.f.x) * 0.5;
+          const midY = (l.h.y + l.f.y) * 0.5;
+          ctx.fillStyle = shade(oc, 0.52);
+          ctx.strokeStyle = isUltra ? "#ffffff" : gc;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(midX - 6.5 * l.f.sc, midY - 6 * l.f.sc, 13 * l.f.sc, 24 * l.f.sc, 3);
+          ctx.fill();
+          ctx.stroke();
+        } else if (isCargo) {
+          const midX = (l.h.x + l.f.x) * 0.5;
+          const midY = (l.h.y + l.f.y) * 0.5;
+          ctx.fillStyle = shade(oc, 0.78);
+          ctx.strokeStyle = ac;
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(midX - 7 * l.f.sc, midY - 4 * l.f.sc, 14 * l.f.sc, 8 * l.f.sc);
+          ctx.strokeRect(midX - 7 * l.f.sc, midY - 4 * l.f.sc, 14 * l.f.sc, 8 * l.f.sc);
+        }
+
+        ctx.fillStyle = hasOut ? ac : "#475569";
+        ctx.fillRect(l.f.x - 6.5 * l.f.sc, l.f.y - 5 * l.f.sc, 13 * l.f.sc, 9.5 * l.f.sc);
       });
 
       const shL = p3(-sw, -24, 0, yaw);
@@ -2531,12 +3010,10 @@
       const hiL = p3(-hw, 34, 0, yaw);
       const hiR = p3(hw, 34, 0, yaw);
 
-      if (hasOut) {
-        ctx.fillStyle = shade(oc, 0.88 + Math.abs(cy) * 0.2);
-        ctx.strokeStyle = gc;
-        ctx.shadowColor = gc;
-        ctx.shadowBlur = isPrest ? 12 : 5;
-        ctx.lineWidth = isPrest ? 2.1 : 1.6;
+      if (!hasOut) {
+        ctx.fillStyle = "#161b26";
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.65)";
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(shL.x, shL.y);
         ctx.lineTo(shR.x, shR.y);
@@ -2547,24 +3024,206 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        ctx.shadowBlur = 0;
 
         if (!back) {
-          ctx.strokeStyle = ac;
-          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+          ctx.lineWidth = 1.4;
+          const colL = p3(-7, -23, 6, yaw);
+          const colR = p3(7, -23, 6, yaw);
+          const core = p3(0, -6, 7, yaw);
           ctx.beginPath();
+          ctx.moveTo(colL.x, colL.y);
+          ctx.lineTo(core.x, core.y);
+          ctx.lineTo(colR.x, colR.y);
           ctx.moveTo(waL.x, waL.y);
           ctx.lineTo(waR.x, waR.y);
           ctx.stroke();
         }
+      } else {
+        ctx.fillStyle = shade(oc, 0.88 + Math.abs(cy) * 0.2);
+        ctx.strokeStyle = isUltra ? "#ffffff" : gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = highTier || isUltra ? 20 : (isPrest || isArmor ? 12 : 5);
+        ctx.lineWidth = highTier || isPrest || isArmor ? 2.2 : 1.6;
 
-        if (outId === "out_fem_skirt" || outId === "out_fem_slip") {
-          const s1 = p3(-ww - 1, 14, 0, yaw);
-          const s2 = p3(ww + 1, 14, 0, yaw);
-          const s3 = p3(hw + 10, 48, 0, yaw);
-          const s4 = p3(-hw - 10, 48, 0, yaw);
-          ctx.fillStyle = shade(oc, 0.95);
-          ctx.strokeStyle = "#ffffff";
+        if (outId === "out_y2k_hoodie") {
+          const hShL = p3(-sw - 4, -25, 0, yaw);
+          const hShR = p3(sw + 4, -25, 0, yaw);
+          const hWaL = p3(-ww - 5, 14, 0, yaw);
+          const hWaR = p3(ww + 5, 14, 0, yaw);
+          ctx.beginPath();
+          ctx.moveTo(hShL.x, hShL.y);
+          ctx.lineTo(hShR.x, hShR.y);
+          ctx.lineTo(hWaR.x, hWaR.y);
+          ctx.lineTo(hWaL.x, hWaL.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          if (!back) {
+            ctx.strokeStyle = ac;
+            ctx.lineWidth = 2;
+            const kL = p3(-ww * 0.7, 2, 7, yaw);
+            const kR = p3(ww * 0.7, 2, 7, yaw);
+            ctx.strokeRect(kL.x, kL.y, kR.x - kL.x, 10);
+          }
+        } else if (isArmor) {
+          const armScale = ["out_arm_titan", "ur_leviathan_plate", "ur_nova_exosuit"].includes(outId) ? 7 : 4;
+          const aShL = p3(-sw - armScale, -26, 0, yaw);
+          const aShR = p3(sw + armScale, -26, 0, yaw);
+          ctx.fillStyle = shade(oc, 0.55);
+          ctx.beginPath();
+          ctx.moveTo(aShL.x, aShL.y);
+          ctx.lineTo(aShR.x, aShR.y);
+          ctx.lineTo(waR.x, waR.y);
+          ctx.lineTo(hiR.x, hiR.y);
+          ctx.lineTo(hiL.x, hiL.y);
+          ctx.lineTo(waL.x, waL.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          const gL = p3(-14, -29, 4, yaw);
+          const gR = p3(14, -29, 4, yaw);
+          const gBL = p3(-16, -21, 6, yaw);
+          const gBR = p3(16, -21, 6, yaw);
+          ctx.fillStyle = shade(oc, 0.78);
+          ctx.beginPath();
+          ctx.moveTo(gL.x, gL.y);
+          ctx.lineTo(gR.x, gR.y);
+          ctx.lineTo(gBR.x, gBR.y);
+          ctx.lineTo(gBL.x, gBL.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          const padOut = ["out_arm_titan", "ur_oni_shogun", "ur_leviathan_plate"].includes(outId) ? 14 : 10;
+          const padUp = ["ur_valkyrie_solar", "ur_oni_shogun", "ur_leviathan_plate"].includes(outId) ? 11 : 7;
+          [-1, 1].forEach((dir) => {
+            const pRoot = p3(dir * (sw - 2), -25, 2, yaw);
+            const pPeak = p3(dir * (sw + padOut), -26 - padUp, 3, yaw);
+            const pOuter = p3(dir * (sw + padOut + 5), -9, 0, yaw);
+            const pLower = p3(dir * (sw + 1), -3, 2, yaw);
+            ctx.fillStyle = outId === "ur_valkyrie_solar" ? "#f8fafc" : shade(oc, 0.95);
+            ctx.strokeStyle = outId === "ur_valkyrie_solar" ? "#facc15" : (isUltra ? "#ffffff" : gc);
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(pRoot.x, pRoot.y);
+            ctx.lineTo(pPeak.x, pPeak.y);
+            ctx.lineTo(pOuter.x, pOuter.y);
+            ctx.lineTo(pLower.x, pLower.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            const pMid1 = p3(dir * (sw + 2), -14, 3, yaw);
+            const pMid2 = p3(dir * (sw + padOut + 2), -13, 2, yaw);
+            ctx.beginPath();
+            ctx.moveTo(pMid1.x, pMid1.y);
+            ctx.lineTo(pMid2.x, pMid2.y);
+            ctx.stroke();
+          });
+
+          [-1, 1].forEach((dir) => {
+            const tTopIn = p3(dir * (ww - 1), 12, 4, yaw);
+            const tTopOut = p3(dir * (hw + 4), 14, 2, yaw);
+            const tBotOut = p3(dir * (hw + 9), 42, 2, yaw);
+            const tBotIn = p3(dir * (hw - 2), 38, 4, yaw);
+            ctx.fillStyle = shade(oc, 0.72);
+            ctx.beginPath();
+            ctx.moveTo(tTopIn.x, tTopIn.y);
+            ctx.lineTo(tTopOut.x, tTopOut.y);
+            ctx.lineTo(tBotOut.x, tBotOut.y);
+            ctx.lineTo(tBotIn.x, tBotIn.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          if (!back) {
+            const cTL = p3(-sw * 0.78, -20, 8, yaw);
+            const cTR = p3(sw * 0.78, -20, 8, yaw);
+            const cBR = p3(ww * 0.72, 6, 8, yaw);
+            const cBL = p3(-ww * 0.72, 6, 8, yaw);
+            ctx.fillStyle = shade(oc, 1.08);
+            ctx.strokeStyle = ac;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cTL.x, cTL.y);
+            ctx.lineTo(cTR.x, cTR.y);
+            ctx.lineTo(cBR.x, cBR.y);
+            ctx.lineTo(cBL.x, cBL.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            const core = p3(0, -8, 10, yaw);
+            ctx.fillStyle = isUltra ? "#facc15" : gc;
+            ctx.shadowColor = isUltra ? "#facc15" : gc;
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.moveTo(core.x, core.y - 6 * core.sc);
+            ctx.lineTo(core.x + 5 * core.sc, core.y);
+            ctx.lineTo(core.x, core.y + 6 * core.sc);
+            ctx.lineTo(core.x - 5 * core.sc, core.y);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(shL.x, shL.y);
+          ctx.lineTo(shR.x, shR.y);
+          ctx.lineTo(waR.x, waR.y);
+          ctx.lineTo(hiR.x, hiR.y);
+          ctx.lineTo(hiL.x, hiL.y);
+          ctx.lineTo(waL.x, waL.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          if (!back) {
+            ctx.strokeStyle = ac;
+            ctx.lineWidth = 2.2;
+            if (["out_lux_suit", "ur_chronos_regalia", "ur_phantom_trench"].includes(outId)) {
+              const lapL = p3(-5, -23, 7, yaw);
+              const lapR = p3(5, -23, 7, yaw);
+              const vTip = p3(0, 8, 7, yaw);
+              ctx.beginPath();
+              ctx.moveTo(lapL.x, lapL.y);
+              ctx.lineTo(vTip.x, vTip.y);
+              ctx.lineTo(lapR.x, lapR.y);
+              ctx.stroke();
+            } else if (outId === "ur_cyber_kitsune") {
+              const k1 = p3(-sw * 0.7, -23, 7, yaw);
+              const k2 = p3(ww * 0.8, 8, 7, yaw);
+              const k3 = p3(sw * 0.7, -23, 7, yaw);
+              const k4 = p3(-ww * 0.8, 8, 7, yaw);
+              ctx.beginPath();
+              ctx.moveTo(k1.x, k1.y);
+              ctx.lineTo(k2.x, k2.y);
+              ctx.moveTo(k3.x, k3.y);
+              ctx.lineTo(k4.x, k4.y);
+              ctx.stroke();
+            } else {
+              ctx.beginPath();
+              ctx.moveTo(waL.x, waL.y);
+              ctx.lineTo(waR.x, waR.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        if (outId === "out_fem_skirt") {
+          const s1 = p3(-ww - 1, 12, 0, yaw);
+          const s2 = p3(ww + 1, 12, 0, yaw);
+          const s3 = p3(hw + 12, 46, 0, yaw);
+          const s4 = p3(-hw - 12, 46, 0, yaw);
+          ctx.fillStyle = shade(oc, 0.96);
+          ctx.strokeStyle = ac;
+          ctx.lineWidth = 1.8;
           ctx.beginPath();
           ctx.moveTo(s1.x, s1.y);
           ctx.lineTo(s2.x, s2.y);
@@ -2573,14 +3232,52 @@
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
-        } else if (outId === "out_prestige_ballgown" || outId === "out_prestige_empress") {
+        } else if (outId === "out_fem_slip") {
+          const sl1 = p3(-ww, 10, 0, yaw);
+          const sl2 = p3(ww, 10, 0, yaw);
+          const sl3 = p3(hw + 5, 54, 0, yaw);
+          const sl4 = p3(-hw - 5, 54, 0, yaw);
+          ctx.fillStyle = shade(oc, 1.05);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(sl1.x, sl1.y);
+          ctx.lineTo(sl2.x, sl2.y);
+          ctx.lineTo(sl3.x, sl3.y);
+          ctx.lineTo(sl4.x, sl4.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (outId === "ur_phantom_trench") {
+          [-1, 1].forEach((dir) => {
+            const cTop = p3(dir * ww, 10, 3, yaw);
+            const cBotOut = p3(dir * (hw + 14), 84, 2, yaw);
+            const cBotIn = p3(dir * 3, 82, 4, yaw);
+            ctx.fillStyle = shade(oc, 0.85);
+            ctx.strokeStyle = gc;
+            ctx.lineWidth = 1.9;
+            ctx.beginPath();
+            ctx.moveTo(cTop.x, cTop.y);
+            ctx.lineTo(cBotOut.x, cBotOut.y);
+            ctx.lineTo(cBotIn.x, cBotIn.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else if ([
+          "out_prestige_ballgown", "out_prestige_empress", "out_prestige_seraph",
+          "ur_prism_gown", "ur_cyber_kitsune", "ur_monarch_robes"
+        ].includes(outId)) {
           const rp = Math.sin(t * 0.08) * 5;
-          const g1 = p3(-ww - 1, 12, 0, yaw);
-          const g2 = p3(ww + 1, 12, 0, yaw);
-          const g3 = p3(hw + 26, 94 - rp, 4, yaw);
-          const g4 = p3(-hw - 26, 94 + rp, 4, yaw);
+          const flare = ["out_prestige_ballgown", "ur_prism_gown"].includes(outId) ? 30 : 22;
+          const g1 = p3(-ww - 1, 10, 0, yaw);
+          const g2 = p3(ww + 1, 10, 0, yaw);
+          const g3 = p3(hw + flare, 96 - rp, 5, yaw);
+          const g4 = p3(-hw - flare, 96 + rp, 5, yaw);
           ctx.fillStyle = shade(oc, 0.96);
-          ctx.strokeStyle = gc;
+          ctx.strokeStyle = isUltra || highTier ? "#ffffff" : gc;
+          ctx.shadowColor = gc;
+          ctx.shadowBlur = isUltra || highTier ? 16 : 8;
           ctx.lineWidth = 2.2;
           ctx.beginPath();
           ctx.moveTo(g1.x, g1.y);
@@ -2590,6 +3287,7 @@
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
+          ctx.shadowBlur = 0;
         }
       }
 
@@ -2597,54 +3295,118 @@
       if (bag === "bag_baguette") {
         const bh = p3(-hw - 8, 34, -4, yaw);
         ctx.fillStyle = ac;
-        ctx.fillRect(bh.x - 9, bh.y - 6, 18, 12);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(bh.x - 10, bh.y - 6, 20, 12, 5);
+        ctx.fill();
+        ctx.stroke();
       } else if (bag === "bag_holopack") {
         const bp = p3(0, 4, -14, yaw);
-        ctx.fillStyle = ac;
-        ctx.fillRect(bp.x - 10, bp.y - 12, 20, 24);
+        ctx.fillStyle = shade(oc, 0.8);
+        ctx.strokeStyle = gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 1.8;
+        ctx.fillRect(bp.x - 11, bp.y - 13, 22, 26);
+        ctx.strokeRect(bp.x - 11, bp.y - 13, 22, 26);
+        ctx.shadowBlur = 0;
+      } else if (bag === "bag_reliquary") {
+        const orb = p3(-hw - 14, 16 + Math.sin(t * 0.08) * 4, 4, yaw);
+        ctx.fillStyle = gc;
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(orb.x, orb.y, 8 * orb.sc, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
       }
 
       const lhp = p3(lh.x, lh.y, lh.z, yaw);
       const rhp = p3(rh.x, rh.y, rh.z, yaw);
+      const armCol = hasOut ? oc : "#1e293b";
 
-      ctx.strokeStyle = "#090a0f";
-      ctx.lineWidth = 11 * lhp.sc;
-      ctx.beginPath();
-      ctx.moveTo(shL.x, shL.y + 3);
-      ctx.lineTo(lhp.x, lhp.y);
-      ctx.stroke();
+      [
+        { s: shL, h: lhp },
+        { s: shR, h: rhp }
+      ].forEach((arm) => {
+        ctx.strokeStyle = "#090a0f";
+        ctx.lineWidth = (isArmor ? 13 : 11) * arm.h.sc;
+        ctx.beginPath();
+        ctx.moveTo(arm.s.x, arm.s.y + 3);
+        ctx.lineTo(arm.h.x, arm.h.y);
+        ctx.stroke();
 
-      ctx.strokeStyle = hasOut ? oc : "#334155";
-      ctx.lineWidth = 8.5 * lhp.sc;
-      ctx.beginPath();
-      ctx.moveTo(shL.x, shL.y + 3);
-      ctx.lineTo(lhp.x, lhp.y);
-      ctx.stroke();
+        ctx.strokeStyle = armCol;
+        ctx.lineWidth = (isArmor ? 10 : 8.5) * arm.h.sc;
+        ctx.beginPath();
+        ctx.moveTo(arm.s.x, arm.s.y + 3);
+        ctx.lineTo(arm.h.x, arm.h.y);
+        ctx.stroke();
 
-      ctx.strokeStyle = "#090a0f";
-      ctx.lineWidth = 11 * rhp.sc;
-      ctx.beginPath();
-      ctx.moveTo(shR.x, shR.y + 3);
-      ctx.lineTo(rhp.x, rhp.y);
-      ctx.stroke();
-
-      ctx.strokeStyle = hasOut ? oc : "#334155";
-      ctx.lineWidth = 8.5 * rhp.sc;
-      ctx.beginPath();
-      ctx.moveTo(shR.x, shR.y + 3);
-      ctx.lineTo(rhp.x, rhp.y);
-      ctx.stroke();
+        if (isArmor) {
+          ctx.fillStyle = shade(oc, 0.55);
+          ctx.strokeStyle = isUltra ? "#ffffff" : gc;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(arm.h.x, arm.h.y, 7 * arm.h.sc, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      });
 
       const wpn = slotItem("weapon");
-      if (wpn === "wpn_katana" || wpn === "wpn_greatsword") {
+      if (wpn === "wpn_katana") {
         ctx.save();
         ctx.translate(rhp.x, rhp.y);
-        ctx.rotate(-0.45 + sy * 0.35);
+        ctx.rotate(-0.55 + sy * 0.35);
         ctx.strokeStyle = gc;
-        ctx.lineWidth = (wpn === "wpn_greatsword" ? 5 : 3) * rhp.sc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = highTier ? 14 : 6;
+        ctx.lineWidth = 3.2 * rhp.sc;
         ctx.beginPath();
-        ctx.moveTo(0, 8);
-        ctx.lineTo(0, -(wpn === "wpn_greatsword" ? 84 : 66) * rhp.sc);
+        ctx.moveTo(0, 10);
+        ctx.lineTo(0, -68 * rhp.sc);
+        ctx.stroke();
+        ctx.restore();
+      } else if (wpn === "wpn_greatsword") {
+        ctx.save();
+        ctx.translate(rhp.x, rhp.y);
+        ctx.rotate(-0.4 + sy * 0.35);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.strokeStyle = gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = highTier ? 18 : 10;
+        ctx.lineWidth = 2.4 * rhp.sc;
+        ctx.beginPath();
+        ctx.moveTo(-6 * rhp.sc, -4 * rhp.sc);
+        ctx.lineTo(6 * rhp.sc, -4 * rhp.sc);
+        ctx.lineTo(4 * rhp.sc, -88 * rhp.sc);
+        ctx.lineTo(0, -98 * rhp.sc);
+        ctx.lineTo(-4 * rhp.sc, -88 * rhp.sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (wpn === "wpn_scythe") {
+        ctx.save();
+        ctx.translate(rhp.x, rhp.y);
+        ctx.rotate(-0.35 + sy * 0.35);
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 3 * rhp.sc;
+        ctx.beginPath();
+        ctx.moveTo(0, 26 * rhp.sc);
+        ctx.lineTo(0, -82 * rhp.sc);
+        ctx.stroke();
+        ctx.strokeStyle = gc;
+        ctx.lineWidth = 4 * rhp.sc;
+        ctx.beginPath();
+        ctx.arc(-18 * rhp.sc, -74 * rhp.sc, 24 * rhp.sc, -0.6, 1.3);
         ctx.stroke();
         ctx.restore();
       }
@@ -2820,24 +3582,54 @@
 
       ctx.fillStyle = "#0b0c12";
       ctx.strokeStyle = "#ffffff";
+      ctx.shadowColor = highTier ? "#38bdf8" : "transparent";
+      ctx.shadowBlur = highTier ? 12 : 0;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(hp.x, hp.y, 14.5 * hp.sc, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.shadowBlur = 0;
 
       const hg = slotItem("headgear");
       if (!back) {
         const vp = p3(0, -45, 13, yaw);
-        ctx.fillStyle = hg === "head_shades" ? ac : gc;
-        ctx.fillRect(vp.x - 8 * Math.max(0.35, cy), vp.y - 2, 16 * Math.max(0.35, cy), 4);
+        if (hg === "head_shades") {
+          ctx.fillStyle = ac;
+          ctx.fillRect(vp.x - 10 * Math.max(0.35, cy), vp.y - 3, 20 * Math.max(0.35, cy), 5.5);
+        } else if (hg === "head_none") {
+          ctx.fillStyle = gc;
+          ctx.fillRect(vp.x - 8 * Math.max(0.35, cy), vp.y - 2, 16 * Math.max(0.35, cy), 3.5);
+        }
       }
       if (hg === "head_phones") {
         ctx.strokeStyle = ac;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.arc(hp.x, hp.y - 1, 17 * hp.sc, Math.PI, 0);
         ctx.stroke();
+        ctx.fillStyle = ac;
+        ctx.fillRect(hp.x - 18.5 * hp.sc, hp.y - 4 * hp.sc, 4 * hp.sc, 9 * hp.sc);
+        ctx.fillRect(hp.x + 14.5 * hp.sc, hp.y - 4 * hp.sc, 4 * hp.sc, 9 * hp.sc);
+      } else if (hg === "head_crown") {
+        const cr = p3(0, -61, 4, yaw);
+        ctx.fillStyle = "#facc15";
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowColor = "#facc15";
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cr.x - 11 * cr.sc, cr.y + 4 * cr.sc);
+        ctx.lineTo(cr.x - 8 * cr.sc, cr.y - 6 * cr.sc);
+        ctx.lineTo(cr.x - 3 * cr.sc, cr.y);
+        ctx.lineTo(cr.x, cr.y - 9 * cr.sc);
+        ctx.lineTo(cr.x + 3 * cr.sc, cr.y);
+        ctx.lineTo(cr.x + 8 * cr.sc, cr.y - 6 * cr.sc);
+        ctx.lineTo(cr.x + 11 * cr.sc, cr.y + 4 * cr.sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
       }
 
       ctx.restore();
@@ -2851,7 +3643,7 @@
       }
       drawAvatarRig(document.getElementById("fullAvatarCanvas"), 1.12, true);
       drawAvatarRig(document.getElementById("miniAvatarCanvas"), 0.17, false);
-      if (document.getElementById("profileModalBackdrop").classList.contains("open")) {
+      if (document.getElementById("profileModalBackdrop")?.classList.contains("open")) {
         drawAvatarRig(document.getElementById("modalAvatarCanvas"), 0.58, false);
       }
       requestAnimationFrame(animLoop);
@@ -2861,7 +3653,8 @@
       pushUndo();
       state.activeRigIndex = i;
       previewGear = {};
-      document.getElementById("previewBanner").style.display = "none";
+      const prevBan = document.getElementById("previewBanner");
+      if (prevBan) prevBan.style.display = "none";
       persistState();
       renderAvatarStudio();
     }
@@ -2875,28 +3668,30 @@
 
     function clearPreview() {
       previewGear = {};
-      document.getElementById("previewBanner").style.display = "none";
+      const prevBan = document.getElementById("previewBanner");
+      if (prevBan) prevBan.style.display = "none";
       renderAvatarStudio();
     }
 
     function setGearFilter(c, btn) {
       activeFilter = c;
       document.querySelectorAll("#gearCategoryTabs .btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
       renderAvatarStudio();
     }
 
     function forgeLimitlessItem(ev) {
       if (!state.architectAscended) return;
-      const s = document.getElementById("customForgedSlot").value;
-      const n = document.getElementById("customForgedName").value.trim();
+      const s = document.getElementById("customForgedSlot")?.value || "outfit";
+      const n = document.getElementById("customForgedName")?.value.trim() || "";
       if (!n) return;
       pushUndo();
       const id = "custom_" + s + "_" + Date.now();
-      state.customForgedItems.unshift({ id, name: n, slot: s, cat: s, cost: 0, minRank: 1 });
+      state.customForgedItems.unshift({ id, name: n, slot: s, cat: s, cost: 0, minRank: 1, prestige: true });
       state.unlockedGear.push(id);
       getRig().equipped[s] = id;
-      document.getElementById("customForgedName").value = "";
+      const nInp = document.getElementById("customForgedName");
+      if (nInp) nInp.value = "";
       persistState();
       renderAvatarStudio();
       spawnFloatingText("FORGED", ev?.clientX, ev?.clientY);
@@ -2906,14 +3701,28 @@
       const rig = getRig();
       const rk = getRank().rank;
       [0, 1, 2].forEach((i) => {
-        document.getElementById(`rigBtn${i}`).classList.toggle("active", (state.activeRigIndex || 0) === i);
+        document.getElementById(`rigBtn${i}`)?.classList.toggle("active", (Number(state.activeRigIndex) || 0) === i);
       });
-      document.getElementById("studioFrameSelect").value = rig.frameType || "frame2";
-      document.getElementById("studioHairSelect").value = rig.hairStyle || "pixie";
-      document.getElementById("architectLimitlessBox").style.display = state.architectAscended ? "block" : "none";
+      const frameSel = document.getElementById("studioFrameSelect");
+      if (frameSel) frameSel.value = rig.frameType || "frame2";
+      const hairSel = document.getElementById("studioHairSelect");
+      if (hairSel) hairSel.value = rig.hairStyle || "pixie";
+      const limBox = document.getElementById("architectLimitlessBox");
+      if (limBox) limBox.style.display = state.architectAscended ? "block" : "none";
+
+      const tabsRow = document.getElementById("gearCategoryTabs");
+      if (tabsRow && !tabsRow.querySelector('[data-ur-tab="1"]')) {
+        const urBtn = document.createElement("button");
+        urBtn.className = "btn btn-sm";
+        urBtn.setAttribute("data-ur-tab", "1");
+        urBtn.textContent = "Ultra Rare";
+        urBtn.onclick = function () { setGearFilter("ultra_rare", this); };
+        tabsRow.appendChild(urBtn);
+      }
 
       const fillSw = (id, pal, cur, prop) => {
         const b = document.getElementById(id);
+        if (!b) return;
         b.innerHTML = "";
         pal.forEach((x) => {
           const d = document.createElement("button");
@@ -2934,33 +3743,36 @@
       fillSw("glowSwatchRow", ACC_COLORS, rig.glowColor, "glowColor");
 
       const pr = document.getElementById("poseButtonsRow");
-      pr.innerHTML = "";
-      POSES.forEach((p) => {
-        const unl = state.architectAscended || state.unlockedPoses.includes(p.id);
-        const btn = document.createElement("button");
-        btn.className = `btn btn-sm ${rig.pose === p.id ? "active" : ""}`;
-        btn.textContent = unl ? p.label : `🔒 ${p.label} (${p.cost})`;
-        btn.onclick = (ev) => {
-          if (unl) {
-            pushUndo();
-            rig.pose = p.id;
-            persistState();
-            renderAvatarStudio();
-          } else if (state.engrams >= p.cost) {
-            pushUndo();
-            state.engrams -= p.cost;
-            state.unlockedPoses.push(p.id);
-            rig.pose = p.id;
-            awardProgress(20, 0, ev, 30);
-            renderAvatarStudio();
-          } else {
-            alert("Need more Engrams.");
-          }
-        };
-        pr.appendChild(btn);
-      });
+      if (pr) {
+        pr.innerHTML = "";
+        POSES.forEach((p) => {
+          const unl = state.architectAscended || state.unlockedPoses.includes(p.id);
+          const btn = document.createElement("button");
+          btn.className = `btn btn-sm ${rig.pose === p.id ? "active" : ""}`;
+          btn.textContent = unl ? p.label : `🔒 ${p.label} (${p.cost})`;
+          btn.onclick = (ev) => {
+            if (unl) {
+              pushUndo();
+              rig.pose = p.id;
+              persistState();
+              renderAvatarStudio();
+            } else if (state.engrams >= p.cost) {
+              pushUndo();
+              state.engrams -= p.cost;
+              state.unlockedPoses.push(p.id);
+              rig.pose = p.id;
+              awardProgress(20, 0, ev, 30);
+              renderAvatarStudio();
+            } else {
+              alert("Need more Engrams.");
+            }
+          };
+          pr.appendChild(btn);
+        });
+      }
 
       const gr = document.getElementById("earnablesGrid");
+      if (!gr) return;
       gr.innerHTML = "";
       allItems()
         .filter((it) => activeFilter === "all" || it.cat === activeFilter)
@@ -2968,15 +3780,15 @@
           const reqR = it.minRank || 1;
           const okR = state.architectAscended || rk >= reqR;
           const unl = state.architectAscended || state.unlockedGear.includes(it.id);
-          const eqp = rig.equipped[it.slot] === it.id;
+          const eqp = rig.equipped?.[it.slot] === it.id;
           const c = document.createElement("div");
           c.className = `gear-card ${eqp ? "eqp" : ""} ${previewGear[it.slot] === it.id ? "prev" : ""}`;
           c.innerHTML = `
             <div>
               <div style="display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap">
                 <span class="sub">${it.slot}</span>
-                <span class="rank-tag">RK ${reqR}+</span>
-                ${it.prestige ? `<span class="prestige-tag">PRESTIGE</span>` : ""}
+                ${it.ultraRare ? `<span class="prestige-tag" style="border-color:#facc15;color:#fef08a">ULTRA RARE</span>` : `<span class="rank-tag">RK ${reqR}+</span>`}
+                ${it.prestige && !it.ultraRare ? `<span class="prestige-tag">PRESTIGE</span>` : ""}
               </div>
               <div style="font-size:0.74rem;font-weight:600;margin-top:2px">${esc(it.name)}</div>
             </div>
@@ -2989,8 +3801,10 @@
           if (c.querySelector("[data-p]")) {
             c.querySelector("[data-p]").onclick = () => {
               previewGear[it.slot] = it.id;
-              document.getElementById("previewItemLabel").textContent = it.name;
-              document.getElementById("previewBanner").style.display = "block";
+              const lbl = document.getElementById("previewItemLabel");
+              const ban = document.getElementById("previewBanner");
+              if (lbl) lbl.textContent = it.name;
+              if (ban) ban.style.display = "block";
               renderAvatarStudio();
             };
           }
@@ -3003,7 +3817,8 @@
             } else if (unl) {
               pushUndo();
               delete previewGear[it.slot];
-              document.getElementById("previewBanner").style.display = "none";
+              const ban = document.getElementById("previewBanner");
+              if (ban) ban.style.display = "none";
               rig.equipped[it.slot] = it.id;
               persistState();
               renderAvatarStudio();
@@ -3014,7 +3829,8 @@
               state.engrams -= it.cost;
               state.unlockedGear.push(it.id);
               delete previewGear[it.slot];
-              document.getElementById("previewBanner").style.display = "none";
+              const ban = document.getElementById("previewBanner");
+              if (ban) ban.style.display = "none";
               rig.equipped[it.slot] = it.id;
               awardProgress(25, 0, ev, 35);
               renderAvatarStudio();
@@ -3024,54 +3840,6 @@
           };
           gr.appendChild(c);
         });
-    }
-
-    let audioCtx = null;
-    let jazzPlaying = false;
-    let masterGain = null;
-    let analyserNode = null;
-    let freqData = null;
-    let rainGain = null;
-    let jazzTimer = null;
-    let jazzStep = 0;
-    let activeJazzKey = "midnight_velvet";
-    let jazzVol = 0.45;
-    let warmOn = true;
-    let rainOn = false;
-    let sleepTo = null;
-
-    const JAZZ_TRACKS = {
-      midnight_velvet: { bpm: 72, label: "Dm9 · 72 BPM", chords: [[293.66, 349.23, 440, 523.25], [392, 493.88, 587.33, 698.46], [261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392]], bass: [146.83, 0, 174.61, 0, 196, 0, 164.81, 0, 130.81, 0, 164.81, 0, 110, 0, 146.83, 0] },
-      blue_note_rain: { bpm: 68, label: "Fm9 · 68 BPM", chords: [[349.23, 415.3, 523.25, 622.25], [233.08, 277.18, 349.23, 415.3], [311.13, 392, 466.16, 587.33], [207.65, 261.63, 311.13, 392]], bass: [174.61, 0, 207.65, 0, 116.54, 0, 155.56, 0, 155.56, 0, 196, 0, 103.83, 0, 155.56, 0] },
-      harbor_twilight: { bpm: 76, label: "Cmaj9 · 76 BPM", chords: [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [293.66, 349.23, 440, 523.25], [392, 493.88, 587.33, 698.46]], bass: [130.81, 0, 164.81, 0, 110, 0, 146.83, 0, 146.83, 0, 196, 0, 196, 0, 164.81, 0] },
-      espresso_brass: { bpm: 82, label: "Gm9 · 82 BPM", chords: [[196, 233.08, 293.66, 349.23], [261.63, 311.13, 392, 466.16], [349.23, 440, 523.25, 622.25], [233.08, 293.66, 349.23, 440]], bass: [98, 0, 130.81, 0, 130.81, 0, 174.61, 0, 174.61, 0, 146.83, 0, 116.54, 0, 146.83, 0] },
-      orbital_lounge: { bpm: 70, label: "Am9 · 70 BPM", chords: [[220, 261.63, 329.63, 392], [293.66, 349.23, 440, 523.25], [329.63, 392, 493.88, 587.33], [174.61, 220, 261.63, 329.63]], bass: [110, 0, 146.83, 0, 146.83, 0, 174.61, 0, 164.81, 0, 220, 0, 87.31, 0, 130.81, 0] },
-      autumn_penthouse: { bpm: 74, label: "Ebmaj9 · 74 BPM", chords: [[311.13, 392, 466.16, 587.33], [261.63, 311.13, 392, 466.16], [349.23, 415.3, 523.25, 622.25], [233.08, 293.66, 349.23, 415.3]], bass: [155.56, 0, 196, 0, 130.81, 0, 174.61, 0, 174.61, 0, 233.08, 0, 116.54, 0, 174.61, 0] },
-      silk_brush_waltz: { bpm: 84, label: "Fmaj7 · 84 BPM", chords: [[174.61, 220, 261.63, 329.63], [293.66, 349.23, 440, 523.25], [196, 246.94, 293.66, 349.23], [261.63, 329.63, 392, 466.16]], bass: [87.31, 0, 130.81, 0, 146.83, 0, 110, 0, 98, 0, 146.83, 0, 130.81, 0, 110, 0] },
-      lantern_bossa: { bpm: 88, label: "Bbmaj9 · 88 BPM", chords: [[233.08, 293.66, 349.23, 440], [196, 233.08, 293.66, 349.23], [261.63, 311.13, 392, 466.16], [174.61, 220, 261.63, 311.13]], bass: [116.54, 0, 174.61, 0, 98, 0, 146.83, 0, 130.81, 0, 196, 0, 87.31, 0, 130.81, 0] },
-      starlight_upright: { bpm: 75, label: "Em9 · 75 BPM", chords: [[329.63, 392, 493.88, 587.33], [220, 261.63, 329.63, 392], [293.66, 369.99, 440, 523.25], [246.94, 293.66, 369.99, 440]], bass: [164.81, 0, 220, 0, 110, 0, 146.83, 0, 146.83, 0, 220, 0, 123.47, 0, 185, 0] },
-      cobblestone_mist: { bpm: 66, label: "Dbmaj9 · 66 BPM", chords: [[277.18, 349.23, 415.3, 523.25], [233.08, 277.18, 349.23, 415.3], [311.13, 369.99, 466.16, 554.37], [207.65, 261.63, 311.13, 369.99]], bass: [138.59, 0, 174.61, 0, 116.54, 0, 155.56, 0, 155.56, 0, 207.65, 0, 103.83, 0, 155.56, 0] },
-      indigo_nocturne: { bpm: 71, label: "Bm9 · 71 BPM", chords: [[246.94, 293.66, 369.99, 440], [329.63, 392, 493.88, 587.33], [220, 277.18, 329.63, 392], [185, 220, 277.18, 329.63]], bass: [123.47, 0, 164.81, 0, 164.81, 0, 220, 0, 110, 0, 164.81, 0, 92.5, 0, 138.59, 0] },
-      amber_saxophone: { bpm: 78, label: "Abmaj9 · 78 BPM", chords: [[207.65, 261.63, 311.13, 392], [349.23, 415.3, 523.25, 622.25], [233.08, 277.18, 349.23, 415.3], [311.13, 392, 466.16, 554.37]], bass: [103.83, 0, 155.56, 0, 174.61, 0, 138.59, 0, 116.54, 0, 155.56, 0, 155.56, 0, 130.81, 0] },
-      solstice_terrace: { bpm: 80, label: "Gmaj9 · 80 BPM", chords: [[196, 246.94, 293.66, 369.99], [329.63, 392, 493.88, 587.33], [220, 261.63, 329.63, 392], [293.66, 369.99, 440, 523.25]], bass: [98, 0, 146.83, 0, 164.81, 0, 220, 0, 110, 0, 146.83, 0, 146.83, 0, 220, 0] },
-      moonlit_ferry: { bpm: 69, label: "Cm9 · 69 BPM", chords: [[261.63, 311.13, 392, 466.16], [207.65, 261.63, 311.13, 392], [293.66, 349.23, 415.3, 523.25], [196, 246.94, 293.66, 349.23]], bass: [130.81, 0, 174.61, 0, 103.83, 0, 155.56, 0, 146.83, 0, 207.65, 0, 98, 0, 146.83, 0] },
-      after_hours_suite: { bpm: 65, label: "Dmaj9 · 65 BPM", chords: [[293.66, 369.99, 440, 554.37], [246.94, 293.66, 369.99, 440], [329.63, 392, 493.88, 587.33], [220, 277.18, 329.63, 392]], bass: [146.83, 0, 220, 0, 123.47, 0, 185, 0, 164.81, 0, 220, 0, 110, 0, 164.81, 0] },
-      lofi_tape_study: { bpm: 66, label: "Lofi Tape · 66 BPM", chords: [[220, 261.63, 329.63, 493.88], [174.61, 220, 261.63, 392], [261.63, 329.63, 392, 493.88], [196, 246.94, 293.66, 440]], bass: [110, 0, 164.81, 0, 87.31, 0, 130.81, 0, 130.81, 0, 196, 0, 98, 0, 146.83, 0] },
-      lofi_rain_window: { bpm: 64, label: "Rain Lofi · 64 BPM", chords: [[293.66, 349.23, 440, 523.25], [246.94, 293.66, 369.99, 440], [196, 246.94, 293.66, 392], [261.63, 329.63, 392, 493.88]], bass: [146.83, 0, 0, 146.83, 123.47, 0, 0, 123.47, 98, 0, 0, 98, 130.81, 0, 0, 130.81] },
-      lofi_star_drift: { bpm: 70, label: "Star Drift · 70 BPM", chords: [[261.63, 329.63, 392, 493.88], [329.63, 392, 493.88, 587.33], [220, 261.63, 329.63, 440], [174.61, 220, 261.63, 349.23]], bass: [130.81, 0, 196, 0, 164.81, 0, 246.94, 0, 110, 0, 164.81, 0, 87.31, 0, 130.81, 0] },
-      lofi_velvet_chill: { bpm: 62, label: "Chill · 62 BPM", chords: [[196, 246.94, 293.66, 369.99], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [146.83, 220, 261.63, 329.63]], bass: [98, 0, 0, 0, 110, 0, 0, 0, 87.31, 0, 0, 0, 73.42, 0, 0, 0] }
-    };
-
-    function getAudioLevel() {
-      if (!analyserNode || !jazzPlaying) return 0;
-      analyserNode.getByteFrequencyData(freqData);
-      let s = 0;
-      for (let i = 0; i < 8; i++) s += freqData[i];
-      const v = s / (8 * 255);
-      document.querySelectorAll("#eqBars span").forEach((sp, i) => {
-        sp.style.height = `${Math.max(3, Math.min(13, Math.round(3 + v * 11 * ((i % 2) + 0.6))))}px`;
-      });
-      return v;
     }
 
     function ensureAudio() {
@@ -3109,6 +3877,7 @@
       const tr = JAZZ_TRACKS[activeJazzKey] || JAZZ_TRACKS.midnight_velvet;
       const ms = Math.round((60 / tr.bpm / 2) * 1000);
       jazzStep = 0;
+      clearInterval(jazzTimer);
       jazzTimer = setInterval(() => {
         if (!jazzPlaying || !audioCtx) return;
         const st = jazzStep % 16;
@@ -3158,20 +3927,21 @@
         jazzPlaying = true;
         masterGain.gain.setTargetAtTime(jazzVol, audioCtx.currentTime, 0.12);
         startJazz();
-        b.textContent = "Pause";
-        eq.classList.add("playing");
+        if (b) b.textContent = "Pause";
+        if (eq) eq.classList.add("playing");
       } else {
         jazzPlaying = false;
         clearInterval(jazzTimer);
-        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
-        b.textContent = "Play Jazz";
-        eq.classList.remove("playing");
+        if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
+        if (b) b.textContent = "Play Jazz";
+        if (eq) eq.classList.remove("playing");
       }
     }
 
     function switchJazzTrack(k) {
       activeJazzKey = k;
-      document.getElementById("jazzChordReadout").textContent = (JAZZ_TRACKS[k] || JAZZ_TRACKS.midnight_velvet).label;
+      const lbl = document.getElementById("jazzChordReadout");
+      if (lbl) lbl.textContent = (JAZZ_TRACKS[k] || JAZZ_TRACKS.midnight_velvet).label;
       if (jazzPlaying) {
         clearInterval(jazzTimer);
         startJazz();
@@ -3185,14 +3955,16 @@
 
     function toggleVinylWarmth() {
       warmOn = !warmOn;
-      document.getElementById("vinylWarmthBtn").textContent = `Warmth: ${warmOn ? "ON" : "OFF"}`;
+      const btn = document.getElementById("vinylWarmthBtn");
+      if (btn) btn.textContent = `Warmth: ${warmOn ? "ON" : "OFF"}`;
     }
 
     function toggleRainAmbience() {
       ensureAudio();
       rainOn = !rainOn;
-      document.getElementById("rainAmbienceBtn").textContent = `Rain: ${rainOn ? "ON" : "OFF"}`;
-      if (rainGain) rainGain.gain.setTargetAtTime(rainOn ? 0.4 : 0.0001, audioCtx.currentTime, 0.1);
+      const btn = document.getElementById("rainAmbienceBtn");
+      if (btn) btn.textContent = `Rain: ${rainOn ? "ON" : "OFF"}`;
+      if (rainGain && audioCtx) rainGain.gain.setTargetAtTime(rainOn ? 0.4 : 0.0001, audioCtx.currentTime, 0.1);
     }
 
     function setAudioSleepTimer(m) {
@@ -3207,7 +3979,7 @@
 
     function connectMusicService() {
       const prov = document.getElementById("musicProviderSelect")?.value || "Spotify";
-      const u = document.getElementById("musicStreamUrl").value.trim();
+      const u = document.getElementById("musicStreamUrl")?.value.trim() || "";
       if (!u) return;
       state.musicProvider = prov;
       state.musicUrl = u;
@@ -3217,6 +3989,7 @@
 
     function renderMusic() {
       const box = document.getElementById("musicEmbedContainer");
+      if (!box) return;
       if (!state.musicUrl) {
         box.innerHTML = "";
         return;
@@ -3232,16 +4005,11 @@
       box.innerHTML = `<div class="sub" style="margin:4px 0">● ${esc(state.musicProvider || "Stream")} Linked</div><iframe src="${esc(s)}" width="100%" height="84" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="border-radius:8px"></iframe>`;
     }
 
-    // Restored Shooting Star & Parallax Constellation Sky
     const sCvs = document.getElementById("starfieldCanvas");
-    const sCtx = sCvs.getContext("2d");
-    let starDens = 12;
-    let stars = [];
-    let shStars = [];
-    let camPx = 0;
-    let camPy = 0;
+    const sCtx = sCvs ? sCvs.getContext("2d") : null;
 
     function resStar() {
+      if (!sCvs) return;
       sCvs.width = window.innerWidth;
       sCvs.height = window.innerHeight;
       stars = Array.from({ length: 145 }, (_, i) => ({
@@ -3262,67 +4030,69 @@
     });
 
     (function drawSky() {
-      sCtx.clearRect(0, 0, sCvs.width, sCvs.height);
-      const pts = stars.map((s) => {
-        s.a += s.tw;
-        if (s.a > 1 || s.a < 0.15) s.tw *= -1;
-        return {
-          x: (s.x + camPx * s.z + sCvs.width) % sCvs.width,
-          y: (s.y + camPy * s.z + sCvs.height) % sCvs.height,
-          r: s.r,
-          a: s.a
-        };
-      });
+      if (sCvs && sCtx) {
+        sCtx.clearRect(0, 0, sCvs.width, sCvs.height);
+        const pts = stars.map((s) => {
+          s.a += s.tw;
+          if (s.a > 1 || s.a < 0.15) s.tw *= -1;
+          return {
+            x: (s.x + camPx * s.z + sCvs.width) % sCvs.width,
+            y: (s.y + camPy * s.z + sCvs.height) % sCvs.height,
+            r: s.r,
+            a: s.a
+          };
+        });
 
-      pts.forEach((s) => {
-        sCtx.fillStyle = `rgba(255,255,255,${s.a.toFixed(2)})`;
-        sCtx.beginPath();
-        sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        sCtx.fill();
-      });
+        pts.forEach((s) => {
+          sCtx.fillStyle = `rgba(255,255,255,${s.a.toFixed(2)})`;
+          sCtx.beginPath();
+          sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          sCtx.fill();
+        });
 
-      sCtx.strokeStyle = "rgba(255,255,255,0.06)";
-      sCtx.lineWidth = 1;
-      for (let i = 0; i < pts.length; i += 4) {
-        for (let j = i + 1; j < Math.min(pts.length, i + 8); j++) {
-          if (Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < 110) {
-            sCtx.beginPath();
-            sCtx.moveTo(pts[i].x, pts[i].y);
-            sCtx.lineTo(pts[j].x, pts[j].y);
-            sCtx.stroke();
+        sCtx.strokeStyle = "rgba(255,255,255,0.06)";
+        sCtx.lineWidth = 1;
+        for (let i = 0; i < pts.length; i += 4) {
+          for (let j = i + 1; j < Math.min(pts.length, i + 8); j++) {
+            if (Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < 110) {
+              sCtx.beginPath();
+              sCtx.moveTo(pts[i].x, pts[i].y);
+              sCtx.lineTo(pts[j].x, pts[j].y);
+              sCtx.stroke();
+            }
           }
         }
-      }
 
-      if (shStars.length < starDens && Math.random() < 0.14) {
-        shStars.push({
-          x: Math.random() * sCvs.width * 1.2,
-          y: Math.random() * sCvs.height * 0.45 - 20,
-          vx: -7.5,
-          vy: 4.8,
-          len: 125,
-          life: 1
-        });
-      }
+        if (shStars.length < starDens && Math.random() < 0.14) {
+          shStars.push({
+            x: Math.random() * sCvs.width * 1.2,
+            y: Math.random() * sCvs.height * 0.45 - 20,
+            vx: -7.5,
+            vy: 4.8,
+            len: 125,
+            life: 1
+          });
+        }
 
-      for (let i = shStars.length - 1; i >= 0; i--) {
-        const st = shStars[i];
-        st.x += st.vx;
-        st.y += st.vy;
-        st.life -= 0.012;
-        const tx = st.x - st.vx * (st.len / 9);
-        const ty = st.y - st.vy * (st.len / 9);
-        const g = sCtx.createLinearGradient(st.x, st.y, tx, ty);
-        g.addColorStop(0, `rgba(255,255,255,${Math.max(0, st.life)})`);
-        g.addColorStop(1, "rgba(255,255,255,0)");
-        sCtx.strokeStyle = g;
-        sCtx.lineWidth = 2.2;
-        sCtx.beginPath();
-        sCtx.moveTo(st.x, st.y);
-        sCtx.lineTo(tx, ty);
-        sCtx.stroke();
-        if (st.life <= 0 || st.x < -150 || st.y > sCvs.height + 150) {
-          shStars.splice(i, 1);
+        for (let i = shStars.length - 1; i >= 0; i--) {
+          const st = shStars[i];
+          st.x += st.vx;
+          st.y += st.vy;
+          st.life -= 0.012;
+          const tx = st.x - st.vx * (st.len / 9);
+          const ty = st.y - st.vy * (st.len / 9);
+          const g = sCtx.createLinearGradient(st.x, st.y, tx, ty);
+          g.addColorStop(0, `rgba(255,255,255,${Math.max(0, st.life)})`);
+          g.addColorStop(1, "rgba(255,255,255,0)");
+          sCtx.strokeStyle = g;
+          sCtx.lineWidth = 2.2;
+          sCtx.beginPath();
+          sCtx.moveTo(st.x, st.y);
+          sCtx.lineTo(tx, ty);
+          sCtx.stroke();
+          if (st.life <= 0 || st.x < -150 || st.y > sCvs.height + 150) {
+            shStars.splice(i, 1);
+          }
         }
       }
 
@@ -3331,7 +4101,8 @@
 
     function setClockTheme(t) {
       state.clockTheme = t;
-      document.getElementById("telemetryPill").className = `pill ${t === "default" ? "" : t}`;
+      const pill = document.getElementById("telemetryPill");
+      if (pill) pill.className = `pill ${t === "default" ? "" : t}`;
       persistState();
     }
 
@@ -3343,14 +4114,16 @@
 
     function toggleWeatherSkySync() {
       state.weatherSkySync = state.weatherSkySync === false ? true : false;
-      document.getElementById("weatherSyncBtn").textContent = `Sky Sync: ${state.weatherSkySync ? "ON" : "OFF"}`;
+      const btn = document.getElementById("weatherSyncBtn");
+      if (btn) btn.textContent = `Sky Sync: ${state.weatherSkySync ? "ON" : "OFF"}`;
       persistState();
     }
 
     async function fetchRegionWeather(ov) {
-      const q = (ov || document.getElementById("weatherRegionInput").value).trim();
+      const q = (ov || document.getElementById("weatherRegionInput")?.value || "").trim();
       if (!q) return;
       const lbl = document.getElementById("weatherDisplayText");
+      if (!lbl) return;
       lbl.textContent = "Locating...";
       try {
         const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1`)).json();
@@ -3371,25 +4144,28 @@
       }
     }
 
-    let noteMode = "write";
-    let cardIdx = 0;
-    let cardFlip = false;
-
     function setNotepadSubMode(m) {
       noteMode = m;
       ["Write", "Split", "Cards"].forEach((x) => {
-        document.getElementById(`noteMode${x}Btn`).classList.toggle("active", x.toLowerCase() === m);
+        document.getElementById(`noteMode${x}Btn`)?.classList.toggle("active", x.toLowerCase() === m);
       });
-      document.getElementById("notepadEditorSection").style.display = m === "cards" ? "none" : "block";
-      document.getElementById("flashcardsSection").style.display = m === "cards" ? "block" : "none";
-      document.getElementById("notepadSplitWrap").classList.toggle("active", m === "split");
-      document.getElementById("markdownPreviewPane").style.display = m === "split" ? "block" : "none";
+      const edSec = document.getElementById("notepadEditorSection");
+      const fcSec = document.getElementById("flashcardsSection");
+      const spWrap = document.getElementById("notepadSplitWrap");
+      const mdPane = document.getElementById("markdownPreviewPane");
+      if (edSec) edSec.style.display = m === "cards" ? "none" : "block";
+      if (fcSec) fcSec.style.display = m === "cards" ? "block" : "none";
+      if (spWrap) spWrap.classList.toggle("active", m === "split");
+      if (mdPane) mdPane.style.display = m === "split" ? "block" : "none";
       if (m === "split") renderMd();
       if (m === "cards") renderCard();
     }
 
     function renderMd() {
-      document.getElementById("markdownPreviewPane").innerHTML = esc(document.getElementById("notepadEditor").value)
+      const pane = document.getElementById("markdownPreviewPane");
+      const ed = document.getElementById("notepadEditor");
+      if (!pane || !ed) return;
+      pane.innerHTML = esc(ed.value)
         .replace(/^# (.*)$/gm, "<h1>$1</h1>")
         .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
         .replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -3402,7 +4178,8 @@
 
     function renderNotesList() {
       const r = document.getElementById("noteTabsRow");
-      const f = document.getElementById("noteSearchInput").value.toLowerCase();
+      const f = (document.getElementById("noteSearchInput")?.value || "").toLowerCase();
+      if (!r) return;
       r.innerHTML = "";
       state.notes
         .filter((n) => n.title.toLowerCase().includes(f) || n.content.toLowerCase().includes(f))
@@ -3423,17 +4200,21 @@
     function loadNote() {
       const n = activeNote();
       if (!n) return;
-      document.getElementById("notepadEditor").value = n.content;
-      document.getElementById("noteStats").textContent = `${n.content.trim() ? n.content.trim().split(/\s+/).length : 0} words · Auto-saved`;
+      const ed = document.getElementById("notepadEditor");
+      if (ed) ed.value = n.content;
+      const stats = document.getElementById("noteStats");
+      if (stats) stats.textContent = `${n.content.trim() ? n.content.trim().split(/\s+/).length : 0} words · Auto-saved`;
       renderTasks();
       if (noteMode === "split") renderMd();
     }
 
     function saveActiveNoteContent() {
       const n = activeNote();
-      if (!n) return;
-      n.content = document.getElementById("notepadEditor").value;
-      document.getElementById("noteStats").textContent = `${n.content.trim() ? n.content.trim().split(/\s+/).length : 0} words · Auto-saved`;
+      const ed = document.getElementById("notepadEditor");
+      if (!n || !ed) return;
+      n.content = ed.value;
+      const stats = document.getElementById("noteStats");
+      if (stats) stats.textContent = `${n.content.trim() ? n.content.trim().split(/\s+/).length : 0} words · Auto-saved`;
       if (noteMode === "split") renderMd();
       persistState();
     }
@@ -3452,6 +4233,7 @@
 
     function wrapNoteText(a, b) {
       const el = document.getElementById("notepadEditor");
+      if (!el) return;
       pushUndo();
       const s = el.selectionStart;
       const e = el.selectionEnd;
@@ -3471,6 +4253,7 @@
     function renderTasks() {
       const n = activeNote();
       const b = document.getElementById("checklistBox");
+      if (!b) return;
       b.innerHTML = "";
       (n?.tasks || []).forEach((t, i) => {
         const d = document.createElement("div");
@@ -3491,6 +4274,7 @@
 
     function toggleTask(i, ev) {
       const t = activeNote().tasks[i];
+      if (!t) return;
       t.done = !t.done;
       if (t.done) awardProgress(15, 10, ev, 20);
       persistState();
@@ -3505,16 +4289,20 @@
     }
 
     function renderCard() {
+      const bodyEl = document.getElementById("flashcardBodyText");
+      if (!bodyEl) return;
       const cs = state.flashcards || [];
       if (!cs.length) {
-        document.getElementById("flashcardBodyText").textContent = "No cards yet.";
+        bodyEl.textContent = "No cards yet.";
         return;
       }
       cardIdx = ((cardIdx % cs.length) + cs.length) % cs.length;
       const c = cs[cardIdx];
-      document.getElementById("flashcardCounter").textContent = `CARD ${cardIdx + 1} OF ${cs.length}`;
-      document.getElementById("flashcardSideTag").textContent = cardFlip ? "DEFINITION" : "TERM";
-      document.getElementById("flashcardBodyText").textContent = cardFlip ? c.def : c.term;
+      const cntEl = document.getElementById("flashcardCounter");
+      const sideEl = document.getElementById("flashcardSideTag");
+      if (cntEl) cntEl.textContent = `CARD ${cardIdx + 1} OF ${cs.length}`;
+      if (sideEl) sideEl.textContent = cardFlip ? "DEFINITION" : "TERM";
+      bodyEl.textContent = cardFlip ? c.def : c.term;
     }
 
     function flipFlashcard() {
@@ -3565,10 +4353,6 @@
       alert(add ? `Added ${add} card(s).` : "No Term :: Definition lines found.");
     }
 
-    let calY = new Date().getFullYear();
-    let calM = new Date().getMonth();
-    let calSel = dateKey();
-
     function shiftCalendarMonth(d) {
       calM += d;
       if (calM < 0) {
@@ -3592,8 +4376,10 @@
 
     function renderCalendar() {
       const ms = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-      document.getElementById("calMonthLabel").textContent = `${ms[calM]} ${calY}`;
+      const mLbl = document.getElementById("calMonthLabel");
+      if (mLbl) mLbl.textContent = `${ms[calM]} ${calY}`;
       const g = document.getElementById("calGrid");
+      if (!g) return;
       g.innerHTML = "";
       const fd = new Date(calY, calM, 1).getDay();
       const dim = new Date(calY, calM + 1, 0).getDate();
@@ -3636,8 +4422,10 @@
         g.appendChild(c);
       }
 
-      document.getElementById("calSelectedDateLabel").textContent = `SELECTED: ${calSel}`;
+      const selLbl = document.getElementById("calSelectedDateLabel");
+      if (selLbl) selLbl.textContent = `SELECTED: ${calSel}`;
       const l = document.getElementById("calDayEventsList");
+      if (!l) return;
       l.innerHTML = "";
       (state.calendarEvents?.[calSel] || []).forEach((e, i) => {
         const d = document.createElement("div");
@@ -3648,19 +4436,21 @@
     }
 
     function addCalendarEvent(ev) {
-      const t = document.getElementById("calEventTitle").value.trim();
-      const tm = document.getElementById("calEventTime").value;
+      const tInp = document.getElementById("calEventTitle");
+      const t = tInp?.value.trim() || "";
+      const tm = document.getElementById("calEventTime")?.value || "";
       if (!t) return;
       pushUndo();
       state.calendarEvents[calSel] = state.calendarEvents[calSel] || [];
       state.calendarEvents[calSel].push({ id: "ev_" + Date.now(), title: t, time: tm, done: false });
-      document.getElementById("calEventTitle").value = "";
+      if (tInp) tInp.value = "";
       awardProgress(15, 10, ev, 25);
       renderCalendar();
     }
 
     function togEv(i, ev) {
-      const e = state.calendarEvents[calSel][i];
+      const e = state.calendarEvents[calSel]?.[i];
+      if (!e) return;
       e.done = !e.done;
       if (e.done) awardProgress(15, 10, ev, 25);
       persistState();
@@ -3669,7 +4459,7 @@
 
     function delEv(i) {
       pushUndo();
-      state.calendarEvents[calSel].splice(i, 1);
+      state.calendarEvents[calSel]?.splice(i, 1);
       persistState();
       renderCalendar();
     }
@@ -3682,10 +4472,13 @@
 
     async function publishFeedPost(ev) {
       const inp = document.getElementById("feedPostText");
-      const txt = inp.value.trim();
+      const txt = inp?.value.trim() || "";
       if (!txt) return;
       inp.value = "";
-      const posts = JSON.parse(localStorage.getItem(FEED_KEY) || "[]");
+      let posts = [];
+      try {
+        posts = JSON.parse(localStorage.getItem(FEED_KEY) || "[]");
+      } catch {}
       posts.unshift({
         id: "p_" + Date.now(),
         author: state.username,
@@ -3702,12 +4495,14 @@
     }
 
     async function shareProfileCardToFeed(ev) {
-      document.getElementById("feedPostText").value = `Frame: ${state.activeFrame} · Pose: ${getRig().pose.toUpperCase()}`;
+      const inp = document.getElementById("feedPostText");
+      if (inp) inp.value = `Frame: ${state.activeFrame} · Pose: ${getRig().pose.toUpperCase()}`;
       await publishFeedPost(ev);
     }
 
     async function renderFeed(ov = null) {
       const box = document.getElementById("feedStream");
+      if (!box) return;
       const posts = Array.isArray(ov) ? ov : await getFeed();
       box.innerHTML = "";
       posts.forEach((p, i) => {
@@ -3721,7 +4516,7 @@
     async function likePost(i, ev) {
       const p = await getFeed();
       if (!p[i]) return;
-      p[i].likes = (p[i].likes || 0) + 1;
+      p[i].likes = (Number(p[i].likes) || 0) + 1;
       localStorage.setItem(FEED_KEY, JSON.stringify(p));
       renderFeed(p);
       awardProgress(5, 5, ev, 10);
@@ -3736,20 +4531,22 @@
 
     async function renderMessenger() {
       const l = document.getElementById("chatLog");
+      if (!l) return;
       const ms = await getChat();
       lastChatLen = ms.length;
-      l.innerHTML = "";
-      ms.forEach((m) => {
-        const d = document.createElement("div");
-        d.innerHTML = `<strong style="cursor:pointer" onclick="openProfileModal('${esc(m.sender)}')">${esc(m.sender)}:</strong> <span style="color:var(--mut)">${esc(m.text)}</span>`;
-        l.appendChild(d);
-      });
-      l.scrollTop = l.scrollHeight;
+      const html = ms
+        .map((m) => `<div><strong style="cursor:pointer" onclick="openProfileModal('${esc(m.sender)}')">${esc(m.sender)}:</strong> <span style="color:var(--mut)">${esc(m.text)}</span></div>`)
+        .join("");
+      if (l.innerHTML !== html) {
+        const nearBottom = l.scrollHeight - l.scrollTop - l.clientHeight < 28;
+        l.innerHTML = html;
+        if (nearBottom) l.scrollTop = l.scrollHeight;
+      }
     }
 
     async function sendChatMessage(ev) {
       const i = document.getElementById("chatInput");
-      const t = i.value.trim();
+      const t = i?.value.trim() || "";
       if (!t) return;
       i.value = "";
       const ms = await getChat();
@@ -3757,49 +4554,48 @@
       lastChatLen = ms.length;
       clearUnreadChat();
       localStorage.setItem(CHAT_KEY, JSON.stringify(ms));
-      renderMessenger();
+      await renderMessenger();
       awardProgress(5, 5, ev, 10);
       if (FIREBASE_DB_URL) await cloudPut("chat", ms);
     }
 
-    let calcBuf = "";
-
     function calcAppend(k) {
       calcBuf += k;
-      document.getElementById("calcVal").textContent = calcBuf || "0";
+      const el = document.getElementById("calcVal");
+      if (el) el.textContent = calcBuf || "0";
     }
 
     function calcBackspace() {
       calcBuf = calcBuf.slice(0, -1);
-      document.getElementById("calcVal").textContent = calcBuf || "0";
+      const el = document.getElementById("calcVal");
+      if (el) el.textContent = calcBuf || "0";
     }
 
     function calcAction(a) {
       if (a === "C") {
         calcBuf = "";
-        document.getElementById("calcVal").textContent = "0";
-        document.getElementById("calcExpr").textContent = "READY";
+        const vEl = document.getElementById("calcVal");
+        const eEl = document.getElementById("calcExpr");
+        if (vEl) vEl.textContent = "0";
+        if (eEl) eEl.textContent = "READY";
       }
     }
 
     function calcEvaluate() {
+      const vEl = document.getElementById("calcVal");
+      const eEl = document.getElementById("calcExpr");
+      if (!vEl || !eEl) return;
       try {
         if (!calcBuf) return;
         const r = Function(`"use strict";return(${calcBuf})`)();
-        document.getElementById("calcExpr").textContent = calcBuf;
-        document.getElementById("calcVal").textContent = String(r);
+        eEl.textContent = calcBuf;
+        vEl.textContent = String(r);
         calcBuf = String(r);
       } catch {
-        document.getElementById("calcVal").textContent = "ERR";
+        vEl.textContent = "ERR";
         calcBuf = "";
       }
     }
-
-    let focSec = 1500;
-    let focTot = 1500;
-    let focInt = null;
-    let bqIdx = 0;
-    let bqRev = false;
 
     function setFocusDuration(m) {
       if (focInt) {
@@ -3808,9 +4604,11 @@
       }
       focTot = m * 60;
       focSec = focTot;
-      document.getElementById("focusStartBtn").textContent = "Start";
+      const btn = document.getElementById("focusStartBtn");
+      if (btn) btn.textContent = "Start";
       const br = m === 5;
-      document.getElementById("breakQuizCard").style.display = br ? "block" : "none";
+      const card = document.getElementById("breakQuizCard");
+      if (card) card.style.display = br ? "block" : "none";
       if (br) {
         bqRev = false;
         renderBq();
@@ -3821,6 +4619,7 @@
     function renderBq() {
       const cs = state.flashcards || [];
       const el = document.getElementById("breakQuizPrompt");
+      if (!el) return;
       if (!cs.length) {
         el.textContent = "No cards.";
         return;
@@ -3841,7 +4640,8 @@
     }
 
     function renderFoc() {
-      document.getElementById("focusTimerDisplay").textContent = `${String(Math.floor(focSec / 60)).padStart(2, "0")}:${String(focSec % 60).padStart(2, "0")}`;
+      const el = document.getElementById("focusTimerDisplay");
+      if (el) el.textContent = `${String(Math.floor(focSec / 60)).padStart(2, "0")}:${String(focSec % 60).padStart(2, "0")}`;
     }
 
     function toggleFocusTimer() {
@@ -3849,17 +4649,17 @@
       if (focInt) {
         clearInterval(focInt);
         focInt = null;
-        b.textContent = "Resume";
+        if (b) b.textContent = "Resume";
         return;
       }
-      b.textContent = "Pause";
+      if (b) b.textContent = "Pause";
       focInt = setInterval(() => {
         focSec--;
         renderFoc();
         if (focSec <= 0) {
           clearInterval(focInt);
           focInt = null;
-          b.textContent = "Start";
+          if (b) b.textContent = "Start";
           awardProgress(45, 40, { clientX: window.innerWidth - 150, clientY: 200 }, 80);
           focSec = focTot;
           renderFoc();
@@ -3873,32 +4673,32 @@
         focInt = null;
       }
       focSec = focTot;
-      document.getElementById("focusStartBtn").textContent = "Start";
+      const b = document.getElementById("focusStartBtn");
+      if (b) b.textContent = "Start";
       renderFoc();
     }
 
     function switchArcadeMode(m) {
       ["Dodge", "Type", "Memory", "Pong"].forEach((x) => {
-        document.getElementById(`arcade${x}Box`).style.display = x.toLowerCase() === m ? "block" : "none";
-        document.getElementById(`gameTab${x}`).classList.toggle("active", x.toLowerCase() === m);
+        const box = document.getElementById(`arcade${x}Box`);
+        if (box) box.style.display = x.toLowerCase() === m ? "block" : "none";
+        document.getElementById(`gameTab${x}`)?.classList.toggle("active", x.toLowerCase() === m);
       });
       if (m === "type") renderType();
     }
 
-    let dodRun = false;
-    let dodSc = 0;
-    let px = 340;
-    let haz = [];
-    let dodId = null;
     const aCvs = document.getElementById("arcadeCanvas");
-    const aCtx = aCvs.getContext("2d");
+    const aCtx = aCvs ? aCvs.getContext("2d") : null;
 
-    aCvs.addEventListener("mousemove", (e) => {
-      const r = aCvs.getBoundingClientRect();
-      px = ((e.clientX - r.left) / r.width) * aCvs.width;
-    });
+    if (aCvs) {
+      aCvs.addEventListener("mousemove", (e) => {
+        const r = aCvs.getBoundingClientRect();
+        px = ((e.clientX - r.left) / r.width) * aCvs.width;
+      });
+    }
 
     function startDodgeGame() {
+      if (!aCvs || !aCtx) return;
       if (dodId) cancelAnimationFrame(dodId);
       dodSc = 0;
       haz = [];
@@ -3907,10 +4707,11 @@
     }
 
     function dodLoop() {
-      if (!dodRun) return;
+      if (!dodRun || !aCvs || !aCtx) return;
       aCtx.clearRect(0, 0, aCvs.width, aCvs.height);
       dodSc++;
-      document.getElementById("dodgeScore").textContent = dodSc;
+      const scEl = document.getElementById("dodgeScore");
+      if (scEl) scEl.textContent = dodSc;
       if (Math.random() < 0.08) haz.push({ x: Math.random() * aCvs.width, y: -10, r: 8, vy: 3.5 });
       aCtx.fillStyle = "#ffffff";
       aCtx.beginPath();
@@ -3936,16 +4737,6 @@
       dodId = requestAnimationFrame(dodLoop);
     }
 
-    const LINES = [
-      "Calm focus turns complex work into clean systems.",
-      "Ten levels unlock a new Station Rank and frame.",
-      "Drag the 3D rig with your cursor to inspect every outfit layer."
-    ];
-    let tLine = LINES[0];
-    let tStart = null;
-    let tMax = 0;
-    let tPrev = 0;
-
     function updateGhost() {
       const m = document.getElementById("ghostPaceMarker");
       if (!m || !state.bestTypingWpm || !tStart) {
@@ -3957,7 +4748,9 @@
     }
 
     function renderType() {
-      const v = document.getElementById("typeSprintInput").value;
+      const inp = document.getElementById("typeSprintInput");
+      if (!inp) return;
+      const v = inp.value;
       let h = "";
       let ok = 0;
       for (let i = 0; i < tLine.length; i++) {
@@ -3975,16 +4768,23 @@
           h += `<span class="t-rem">${c}</span>`;
         }
       }
-      document.getElementById("typeStreamDisplay").innerHTML = h;
-      document.getElementById("typingProgressFill").style.width = `${Math.min(100, Math.round((ok / Math.max(1, tLine.length)) * 100))}%`;
-      document.getElementById("typeAccVal").textContent = `${v.length ? Math.round((ok / v.length) * 100) : 100}%`;
-      document.getElementById("typeComboVal").textContent = `${typeCombo}x`;
-      document.getElementById("typeBestVal").textContent = state.bestTypingWpm || 0;
+      const disp = document.getElementById("typeStreamDisplay");
+      const fill = document.getElementById("typingProgressFill");
+      const acc = document.getElementById("typeAccVal");
+      const cmb = document.getElementById("typeComboVal");
+      const bst = document.getElementById("typeBestVal");
+      if (disp) disp.innerHTML = h;
+      if (fill) fill.style.width = `${Math.min(100, Math.round((ok / Math.max(1, tLine.length)) * 100))}%`;
+      if (acc) acc.textContent = `${v.length ? Math.round((ok / v.length) * 100) : 100}%`;
+      if (cmb) cmb.textContent = `${typeCombo}x`;
+      if (bst) bst.textContent = state.bestTypingWpm || 0;
       updateGhost();
     }
 
     function checkTypingProgress(ev) {
-      const v = document.getElementById("typeSprintInput").value;
+      const inp = document.getElementById("typeSprintInput");
+      if (!inp) return;
+      const v = inp.value;
       if (!tStart && v.length) tStart = Date.now();
       if (v.length > tPrev) {
         if (v[v.length - 1] === tLine[v.length - 1]) {
@@ -3996,32 +4796,32 @@
       }
       tPrev = v.length;
       if (tStart && v.length) {
-        document.getElementById("typeWpmVal").textContent = Math.round((v.length / 5) / Math.max(0.02, (Date.now() - tStart) / 60000));
+        const wpmEl = document.getElementById("typeWpmVal");
+        if (wpmEl) wpmEl.textContent = Math.round((v.length / 5) / Math.max(0.02, (Date.now() - tStart) / 60000));
       }
       renderType();
       if (v === tLine) {
         const wpm = Math.round((tLine.length / 5) / Math.max(0.04, (Date.now() - tStart) / 60000));
-        state.bestTypingWpm = Math.max(state.bestTypingWpm || 0, wpm);
-        document.getElementById("typeMetrics").textContent = `Cleared! ${wpm} WPM · Max ${tMax}x`;
+        state.bestTypingWpm = Math.max(Number(state.bestTypingWpm) || 0, wpm);
+        const met = document.getElementById("typeMetrics");
+        if (met) met.textContent = `Cleared! ${wpm} WPM · Max ${tMax}x`;
         awardProgress(25, 20, ev, 35);
         nextTypingPrompt();
       }
     }
 
     function nextTypingPrompt() {
-      tLine = LINES[Math.floor(Math.random() * LINES.length)];
-      document.getElementById("typeSprintInput").value = "";
+      tLine = TYPING_LINES[Math.floor(Math.random() * TYPING_LINES.length)];
+      const inp = document.getElementById("typeSprintInput");
+      if (inp) inp.value = "";
       tStart = null;
       typeCombo = 0;
       tMax = 0;
       tPrev = 0;
-      document.getElementById("typeWpmVal").textContent = "0";
+      const wpmEl = document.getElementById("typeWpmVal");
+      if (wpmEl) wpmEl.textContent = "0";
       renderType();
     }
-
-    let mSeq = [];
-    let mIdx = 0;
-    let mAcc = false;
 
     function startMemoryGame() {
       mSeq = [];
@@ -4032,7 +4832,8 @@
       mAcc = false;
       mIdx = 0;
       mSeq.push(Math.floor(Math.random() * 6));
-      document.getElementById("memoryStatusText").textContent = `Round ${mSeq.length}`;
+      const stEl = document.getElementById("memoryStatusText");
+      if (stEl) stEl.textContent = `Round ${mSeq.length}`;
       mSeq.forEach((p, i) => {
         setTimeout(() => {
           const el = document.querySelector(`.mem-pad[data-pad="${p}"]`);
@@ -4049,7 +4850,8 @@
       if (!mAcc) return;
       if (id !== mSeq[mIdx]) {
         mAcc = false;
-        document.getElementById("memoryStatusText").textContent = "Missed.";
+        const stEl = document.getElementById("memoryStatusText");
+        if (stEl) stEl.textContent = "Missed.";
         return;
       }
       mIdx++;
@@ -4060,22 +4862,18 @@
       }
     }
 
-    let pRun = false;
-    let py = 80;
-    let ay = 80;
-    let ball = { x: 340, y: 105, vx: 4, vy: 2.5 };
-    let ps = 0;
-    let as = 0;
-    let pId = null;
     const pCvs = document.getElementById("pongCanvas");
-    const pCtx = pCvs.getContext("2d");
+    const pCtx = pCvs ? pCvs.getContext("2d") : null;
 
-    pCvs.addEventListener("mousemove", (e) => {
-      const r = pCvs.getBoundingClientRect();
-      py = Math.max(0, Math.min(160, ((e.clientY - r.top) / r.height) * pCvs.height - 25));
-    });
+    if (pCvs) {
+      pCvs.addEventListener("mousemove", (e) => {
+        const r = pCvs.getBoundingClientRect();
+        py = Math.max(0, Math.min(160, ((e.clientY - r.top) / r.height) * pCvs.height - 25));
+      });
+    }
 
     function startPongGame() {
+      if (!pCvs || !pCtx) return;
       if (pId) cancelAnimationFrame(pId);
       ps = 0;
       as = 0;
@@ -4085,7 +4883,7 @@
     }
 
     function pLoop() {
-      if (!pRun) return;
+      if (!pRun || !pCvs || !pCtx) return;
       pCtx.clearRect(0, 0, pCvs.width, pCvs.height);
       ay += (ball.y - (ay + 25)) * 0.06;
       ball.x += ball.vx;
@@ -4095,12 +4893,14 @@
       if (ball.x >= 656 && ball.y >= ay && ball.y <= ay + 50) ball.vx = -Math.abs(ball.vx) * 1.05;
       if (ball.x < 0) {
         as++;
-        document.getElementById("pongAiScore").textContent = as;
+        const aiEl = document.getElementById("pongAiScore");
+        if (aiEl) aiEl.textContent = as;
         ball = { x: 340, y: 105, vx: 4, vy: 2 };
       }
       if (ball.x > 680) {
         ps++;
-        document.getElementById("pongPlayerScore").textContent = ps;
+        const plEl = document.getElementById("pongPlayerScore");
+        if (plEl) plEl.textContent = ps;
         ball = { x: 340, y: 105, vx: -4, vy: 2 };
       }
       pCtx.fillStyle = "#ffffff";
@@ -4123,38 +4923,73 @@
       const self = u === "self" || normHandle(u) === normHandle(state.username);
       inspectedUser = self ? null : u;
       const st = self ? state : { ...freshState(u), ...(FIREBASE_DB_URL ? await cloudGet(`users/${normHandle(u)}`) : {}) };
-      const lvl = state.architectAscended && self ? 100 : Math.floor((st.xp || 0) / 120) + 1;
+      const lvl = state.architectAscended && self ? 100 : Math.floor((Number(st.xp) || 0) / 120) + 1;
       const rk = st.architectAscended ? RANKS[9] : RANKS[Math.min(9, Math.floor(lvl / 10))];
-      document.getElementById("modalUserName").textContent = st.username;
-      document.getElementById("modalArchitectBadge").style.display = st.architectAscended ? "inline-flex" : "none";
-      document.getElementById("modalRankTitle").textContent = `LVL ${lvl} · RANK ${rk.rank} // ${rk.title.toUpperCase()}`;
-      document.getElementById("modalLevelXpVal").textContent = `LVL ${lvl} (${st.xp || 0} XP)`;
-      document.getElementById("selfHandleRenameBox").style.display = self ? "flex" : "none";
+      const high = isHighTierOperator(st);
+
+      const nameEl = document.getElementById("modalUserName");
+      if (nameEl) nameEl.textContent = st.username;
+      const mBadge = document.getElementById("modalArchitectBadge");
+      if (mBadge) {
+        mBadge.style.display = st.architectAscended ? "inline-flex" : "none";
+        mBadge.style.background = "linear-gradient(135deg, #ffffff 0%, #bae6fd 50%, #f5d0fe 100%)";
+        mBadge.style.color = "#050508";
+        mBadge.style.boxShadow = "0 0 16px rgba(255, 255, 255, 0.85), 0 0 26px rgba(56, 189, 248, 0.55)";
+      }
+
+      const rankEl = document.getElementById("modalRankTitle");
+      if (rankEl) {
+        rankEl.textContent = `LVL ${lvl} · RANK ${rk.rank} // ${rk.title.toUpperCase()}`;
+        rankEl.style.color = high ? "#ffffff" : "var(--mut)";
+        rankEl.style.textShadow = high ? "0 0 12px rgba(56, 189, 248, 0.8), 0 0 20px rgba(192, 132, 252, 0.5)" : "none";
+      }
+
+      const avaCvs = document.getElementById("modalAvatarCanvas");
+      if (avaCvs) {
+        avaCvs.style.boxShadow = high
+          ? "0 0 24px rgba(56, 189, 248, 0.45), 0 0 14px rgba(192, 132, 252, 0.35), inset 0 0 12px rgba(255, 255, 255, 0.12)"
+          : "none";
+        avaCvs.style.border = high ? "1.5px solid rgba(255, 255, 255, 0.65)" : "1px solid rgba(255, 255, 255, 0.14)";
+      }
+
+      const lvlXpEl = document.getElementById("modalLevelXpVal");
+      if (lvlXpEl) lvlXpEl.textContent = `LVL ${lvl} (${st.xp || 0} XP)`;
+      const renameBox = document.getElementById("selfHandleRenameBox");
+      if (renameBox) renameBox.style.display = self ? "flex" : "none";
 
       const sel = document.getElementById("rankFrameSelector");
-      sel.innerHTML = "";
-      sel.disabled = !self;
-      RANKS.forEach((r) => {
-        const o = document.createElement("option");
-        o.value = r.frame;
-        o.disabled = !st.architectAscended && rk.rank < r.rank;
-        o.selected = st.activeFrame === r.frame;
-        o.textContent = `Rank ${r.rank}: ${r.frame}`;
-        sel.appendChild(o);
-      });
+      if (sel) {
+        sel.innerHTML = "";
+        sel.disabled = !self;
+        RANKS.forEach((r) => {
+          const o = document.createElement("option");
+          o.value = r.frame;
+          o.disabled = !st.architectAscended && rk.rank < r.rank;
+          o.selected = st.activeFrame === r.frame;
+          o.textContent = `Rank ${r.rank}: ${r.frame}`;
+          sel.appendChild(o);
+        });
+      }
 
-      const eq = st.rigs?.[st.activeRigIndex || 0]?.equipped || {};
-      document.getElementById("modalEquippedGearRow").innerHTML = Object.entries(eq)
-        .map(([k, v]) => `<span class="gear-pill">${k}: ${esc(allItems().find((x) => x.id === v)?.name || v || "None")}</span>`)
-        .join("");
-      document.getElementById("modalBioInput").disabled = !self;
-      document.getElementById("modalBioInput").value = st.bio || "";
-      document.getElementById("architectVerifyBox").style.display = self && !state.architectAscended ? "flex" : "none";
-      document.getElementById("profileModalBackdrop").classList.add("open");
+      const eq = st.rigs?.[Number(st.activeRigIndex) || 0]?.equipped || {};
+      const gearRow = document.getElementById("modalEquippedGearRow");
+      if (gearRow) {
+        gearRow.innerHTML = Object.entries(eq)
+          .map(([k, v]) => `<span class="gear-pill">${k}: ${esc(allItems().find((x) => x.id === v)?.name || v || "None")}</span>`)
+          .join("");
+      }
+      const bioInp = document.getElementById("modalBioInput");
+      if (bioInp) {
+        bioInp.disabled = !self;
+        bioInp.value = st.bio || "";
+      }
+      const archBox = document.getElementById("architectVerifyBox");
+      if (archBox) archBox.style.display = self && !state.architectAscended ? "flex" : "none";
+      document.getElementById("profileModalBackdrop")?.classList.add("open");
     }
 
     function closeProfileModal() {
-      document.getElementById("profileModalBackdrop").classList.remove("open");
+      document.getElementById("profileModalBackdrop")?.classList.remove("open");
     }
 
     function selectProfileFrame(f) {
@@ -4169,7 +5004,8 @@
 
     function switchView(v, btn) {
       ["notepad", "calendar", "avatar", "feed", "arcade"].forEach((x) => {
-        document.getElementById(`view-${x}`).style.display = x === v ? "block" : "none";
+        const el = document.getElementById(`view-${x}`);
+        if (el) el.style.display = x === v ? "block" : "none";
       });
       document.querySelectorAll("#mainNav .btn[data-view]").forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
@@ -4179,31 +5015,34 @@
 
     function switchDock(d, btn) {
       ["calc", "focus", "chat"].forEach((x) => {
-        document.getElementById(`dock-${x}`).style.display = x === d ? (x === "focus" ? "flex" : "block") : "none";
+        const el = document.getElementById(`dock-${x}`);
+        if (el) el.style.display = x === d ? (x === "focus" ? "flex" : "block") : "none";
       });
       document.querySelectorAll("#dockTabs .btn").forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       if (d === "chat") {
         clearUnreadChat();
         renderMessenger();
-        renderFriendsPanel();
+        renderFriendsPanel(true);
         if (activeDmFriend) {
-          renderDmStrip();
+          safeRenderDmStrip(true);
           pollDmTyping();
         }
       }
     }
 
     function switchSocialSub(s) {
-      document.getElementById("socialSubChat").style.display = s === "chat" ? "block" : "none";
-      document.getElementById("socialSubFriends").style.display = s === "friends" ? "flex" : "none";
-      document.getElementById("socialTabChat").classList.toggle("active", s === "chat");
-      document.getElementById("socialTabFriends").classList.toggle("active", s === "friends");
+      const subChat = document.getElementById("socialSubChat");
+      const subFr = document.getElementById("socialSubFriends");
+      if (subChat) subChat.style.display = s === "chat" ? "block" : "none";
+      if (subFr) subFr.style.display = s === "friends" ? "flex" : "none";
+      document.getElementById("socialTabChat")?.classList.toggle("active", s === "chat");
+      document.getElementById("socialTabFriends")?.classList.toggle("active", s === "friends");
       if (s === "chat") {
         clearUnreadChat();
         renderMessenger();
       }
-      if (s === "friends") renderFriendsPanel();
+      if (s === "friends") renderFriendsPanel(true);
     }
 
     function toggleZenMode() {
@@ -4211,16 +5050,16 @@
     }
 
     function toggleMixer() {
-      document.getElementById("mixerDrawer").classList.toggle("open");
+      document.getElementById("mixerDrawer")?.classList.toggle("open");
     }
 
     function openCmdPalette() {
-      document.getElementById("cmdBackdrop").classList.add("open");
-      document.getElementById("cmdInput").focus();
+      document.getElementById("cmdBackdrop")?.classList.add("open");
+      document.getElementById("cmdInput")?.focus();
     }
 
     function closeCmdPalette() {
-      document.getElementById("cmdBackdrop").classList.remove("open");
+      document.getElementById("cmdBackdrop")?.classList.remove("open");
     }
 
     async function handleCmdKey(ev) {
@@ -4248,14 +5087,17 @@
     }
 
     function importWorkspaceJSON(ev) {
-      const f = ev.target.files[0];
+      const f = ev.target.files?.[0];
       if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        pushUndo();
-        state = { ...freshState(state.username), ...JSON.parse(r.result) };
-        persistState();
-        refreshAllUI();
+        try {
+          pushUndo();
+          state = { ...freshState(state.username), ...JSON.parse(r.result) };
+          if (state.architectAscended) grantArchitectArmory(state);
+          persistState();
+          refreshAllUI();
+        } catch {}
       };
       r.readAsText(f);
     }
@@ -4269,7 +5111,7 @@
         e.preventDefault();
         persistState(true);
       }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName || "")) {
         e.preventDefault();
         undoLastAction();
       }
@@ -4283,32 +5125,46 @@
     function updateHeader() {
       const l = getLevel();
       const r = getRank();
-      document.getElementById("headerUserTag").textContent = (state.username || "USER").toUpperCase();
-      document.getElementById("headerRankLabel").textContent = `LVL ${l.level} · RANK ${r.rank}`;
-      document.getElementById("headerArchitectBadge").style.display = state.architectAscended ? "inline-flex" : "none";
-      document.getElementById("headerFameLabel").textContent = state.architectAscended ? "MAX" : state.fame;
-      document.getElementById("headerEngLabel").textContent = state.architectAscended ? "∞" : state.engrams;
-      document.getElementById("headerXpFill").style.width = `${l.pct}%`;
+      const uTag = document.getElementById("headerUserTag");
+      const rLbl = document.getElementById("headerRankLabel");
+      const aBadge = document.getElementById("headerArchitectBadge");
+      const fLbl = document.getElementById("headerFameLabel");
+      const eLbl = document.getElementById("headerEngLabel");
+      const xpFill = document.getElementById("headerXpFill");
+      if (uTag) uTag.textContent = (state.username || "USER").toUpperCase();
+      if (rLbl) rLbl.textContent = `LVL ${l.level} · RANK ${r.rank}`;
+      if (aBadge) aBadge.style.display = state.architectAscended ? "inline-flex" : "none";
+      if (fLbl) fLbl.textContent = state.architectAscended ? "MAX" : state.fame;
+      if (eLbl) eLbl.textContent = state.architectAscended ? "∞" : state.engrams;
+      if (xpFill) xpFill.style.width = `${l.pct}%`;
+      applyPrestigeStyling(state);
     }
 
     function updateClocks() {
       const n = new Date();
-      document.getElementById("customClockDisplay").textContent = n.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: !state.clock24h
-      });
+      const clk = document.getElementById("customClockDisplay");
+      if (clk) {
+        clk.textContent = n.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: !state.clock24h
+        });
+      }
       const e = new Date(n);
       e.setHours(23, 59, 59, 999);
       const d = Math.max(0, Math.floor((e - n) / 1000));
-      document.getElementById("shopCountdown").textContent = `${String(Math.floor(d / 3600)).padStart(2, "0")}:${String(Math.floor((d % 3600) / 60)).padStart(2, "0")}:${String(d % 60).padStart(2, "0")}`;
+      const cd = document.getElementById("shopCountdown");
+      if (cd) {
+        cd.textContent = `${String(Math.floor(d / 3600)).padStart(2, "0")}:${String(Math.floor((d % 3600) / 60)).padStart(2, "0")}:${String(d % 60).padStart(2, "0")}`;
+      }
     }
 
     function refreshAllUI() {
       setClockTheme(state.clockTheme || "default");
       if (state.weatherCity) {
-        document.getElementById("weatherRegionInput").value = state.weatherCity;
+        const wInp = document.getElementById("weatherRegionInput");
+        if (wInp) wInp.value = state.weatherCity;
         fetchRegionWeather(state.weatherCity);
       }
       if (state.musicProvider && document.getElementById("musicProviderSelect")) {
@@ -4324,18 +5180,17 @@
       renderAvatarStudio();
       renderFeed();
       renderMessenger();
-      renderFriendsPanel();
+      renderFriendsPanel(true);
       renderMusic();
       renderFoc();
       renderType();
     }
 
     setInterval(updateClocks, 1000);
-    setInterval(() => runLiveSyncPoll(false), 2000);
+    setInterval(() => runLiveSyncPoll(false), 3000);
     updateClocks();
-    resumeSession();
     refreshAllUI();
-    runLiveSyncPoll(true);
+    resumeSession();
   </script>
 </body>
 </html>
