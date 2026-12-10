@@ -1,0 +1,4318 @@
+<script>
+const FIREBASE_DB_URL = "https://override-origin-default-rtdb.firebaseio.com";
+    const ACCOUNTS_KEY = "oo_accounts_v7";
+    const SESSION_KEY = "oo_session_v7";
+    const FEED_KEY = "oo_feed_v7";
+    const CHAT_KEY = "oo_chat_v7";
+    const FRIENDS_KEY = "oo_friends_v7";
+    const MY_SECRET_PHRASE = "Eh#115414";
+    const SARAHI_SECRET_PHRASE = "SarahiIsCute";
+    const ARCHITECT_USERS = ["dante", "sarahi"];
+
+    const OUTFIT_COLORS = [
+      { h: "#1e222d" },
+      { h: "#f8fafc" },
+      { h: "#e11d48" },
+      { h: "#2563eb" },
+      { h: "#7c3aed" },
+      { h: "#059669" },
+      { h: "#d97706" },
+      { h: "#c4b5fd" }
+    ];
+
+    const ACC_COLORS = [
+      { h: "#ffffff" },
+      { h: "#fb7185" },
+      { h: "#facc15" },
+      { h: "#38bdf8" },
+      { h: "#c084fc" },
+      { h: "#34d399" }
+    ];
+
+    const RANKS = [
+      { rank: 1, title: "Stray", minLevel: 1, frame: "Vanta Edge" },
+      { rank: 2, title: "Static", minLevel: 10, frame: "Aether Filament" },
+      { rank: 3, title: "Vector", minLevel: 20, frame: "Subspace Grid" },
+      { rank: 4, title: "Cipher", minLevel: 30, frame: "Kestrel Alloy" },
+      { rank: 5, title: "Mirage", minLevel: 40, frame: "Zenith Drift" },
+      { rank: 6, title: "Phantom", minLevel: 50, frame: "Halcyon Halo" },
+      { rank: 7, title: "Valkyrie", minLevel: 60, frame: "Prism Apex" },
+      { rank: 8, title: "Eclipse", minLevel: 70, frame: "Corona Veil" },
+      { rank: 9, title: "Apex", minLevel: 80, frame: "Overclock Surge" },
+      { rank: 10, title: "Origin Prime", minLevel: 90, frame: "Sovereign Prime" }
+    ];
+
+    const POSES = [
+      { id: "idle", label: "Idle", cost: 0, minRank: 1 },
+      { id: "combat", label: "Blade Ready", cost: 0, minRank: 1 },
+      { id: "wave", label: "Wave", cost: 160, minRank: 1 },
+      { id: "float", label: "Zero-G", cost: 220, minRank: 1 },
+      { id: "dash", label: "Dash", cost: 260, minRank: 1 },
+      { id: "meditate", label: "Meditate", cost: 300, minRank: 1 },
+      { id: "victory", label: "Victory", cost: 340, minRank: 1 },
+      { id: "flourish", label: "Flourish", cost: 380, minRank: 1 },
+      { id: "leap", label: "Leap", cost: 420, minRank: 1 },
+      { id: "pulse", label: "Pulse", cost: 460, minRank: 1 },
+      { id: "guard", label: "Guard", cost: 520, minRank: 1 },
+      { id: "overdrive", label: "Overdrive", cost: 560, minRank: 1 },
+      { id: "waltz", label: "Waltz", cost: 600, minRank: 1 },
+      { id: "hover_spin", label: "Hover Spin", cost: 640, minRank: 1 },
+      { id: "shadow_step", label: "Shadow Step", cost: 680, minRank: 1 },
+      { id: "aegis_lock", label: "Aegis Lock", cost: 720, minRank: 1 },
+      { id: "starfall_cast", label: "Starfall Cast", cost: 780, minRank: 1 },
+      { id: "chrono_pendulum", label: "Chrono Pendulum", cost: 320, minRank: 2 },
+      { id: "vortex_drift", label: "Vortex Drift", cost: 380, minRank: 3 },
+      { id: "blade_crescent", label: "Blade Crescent", cost: 440, minRank: 4 },
+      { id: "phase_flicker", label: "Phase Flicker", cost: 500, minRank: 5 },
+      { id: "titan_quake", label: "Titan Quake", cost: 560, minRank: 6 },
+      { id: "seraph_ascend", label: "Seraph Ascend", cost: 640, minRank: 7 },
+      { id: "eclipse_spiral", label: "Eclipse Spiral", cost: 720, minRank: 8 },
+      { id: "apex_surge", label: "Apex Surge", cost: 800, minRank: 9 },
+      { id: "astral_orbit", label: "Astral Orbit", cost: 860, minRank: 9 },
+      { id: "sovereign_ascension", label: "Sovereign Ascension", cost: 980, minRank: 10 }
+    ];
+
+    const BASE_EARNABLES = [
+      { id: "out_y2k_track", name: "Y2K Track & Cargos", slot: "outfit", cat: "street", cost: 0, minRank: 1 },
+      { id: "out_fem_skirt", name: "Pleated Skirt & Zip", slot: "outfit", cat: "tailored", cost: 0, minRank: 1 },
+      { id: "out_y2k_hoodie", name: "Boxy Oversized Hoodie", slot: "outfit", cat: "street", cost: 180, minRank: 2 },
+      { id: "out_fem_slip", name: "Satin Slip & Moto", slot: "outfit", cat: "tailored", cost: 260, minRank: 3 },
+      { id: "out_lux_suit", name: "Tailored Lapel Suit", slot: "outfit", cat: "tailored", cost: 320, minRank: 4 },
+      { id: "tai_aristocrat_coat", name: "Velvet Aristocrat Coat", slot: "outfit", cat: "tailored", cost: 540, minRank: 1, prestige: true },
+      { id: "tai_corset_ensemble", name: "Nocturne Corset Ensemble", slot: "outfit", cat: "tailored", cost: 620, minRank: 1, prestige: true },
+      { id: "str_neon_windbreaker", name: "Neon Grid Windbreaker", slot: "outfit", cat: "street", cost: 850, minRank: 1, prestige: true },
+      { id: "str_cyber_cargo_coat", name: "Prism Cargo Anorak", slot: "outfit", cat: "street", cost: 920, minRank: 1, prestige: true },
+      { id: "str_aether_bomber", name: "Aether Reactor Bomber", slot: "outfit", cat: "street", cost: 980, minRank: 1, prestige: true },
+      { id: "str_velvet_tracksuit", name: "Velvet Pulse Tracksuit", slot: "outfit", cat: "street", cost: 1040, minRank: 1, prestige: true },
+      { id: "str_holo_parka", name: "Holo-Facet Parka", slot: "outfit", cat: "street", cost: 1100, minRank: 1, prestige: true },
+      { id: "str_apex_street_rig", name: "Apex Geometric Street Rig", slot: "outfit", cat: "street", cost: 1180, minRank: 1, prestige: true },
+      { id: "out_arm_vanguard", name: "Vanguard Exo-Rig", slot: "outfit", cat: "armor", cost: 250, minRank: 1 },
+      { id: "out_arm_aegis", name: "Aegis Heavy Chrome Plate", slot: "outfit", cat: "armor", cost: 480, minRank: 1 },
+      { id: "out_arm_titan", name: "Titan Siege Juggernaut", slot: "outfit", cat: "armor", cost: 650, minRank: 1 },
+      { id: "arm_seraphim_cuirass", name: "Seraphim Winged Cuirass", slot: "outfit", cat: "armor", cost: 920, minRank: 1, prestige: true },
+      { id: "arm_obsidian_dread", name: "Obsidian Dreadnought Plate", slot: "outfit", cat: "armor", cost: 1050, minRank: 1, prestige: true },
+      { id: "out_prestige_lavender_gown", name: "Lavender Flowing Gown", slot: "outfit", cat: "prestige", cost: 860, minRank: 1, prestige: true },
+      { id: "out_prestige_ballgown", name: "Regency Ballgown", slot: "outfit", cat: "prestige", cost: 680, minRank: 7, prestige: true },
+      { id: "out_prestige_seraph", name: "Seraphim Winged Regalia", slot: "outfit", cat: "prestige", cost: 780, minRank: 8, prestige: true },
+      { id: "out_prestige_mantle", name: "Sovereign Mantle & Cape", slot: "outfit", cat: "prestige", cost: 920, minRank: 9, prestige: true },
+      { id: "out_prestige_empress", name: "Celestial Couture Train", slot: "outfit", cat: "prestige", cost: 1150, minRank: 10, prestige: true },
+      { id: "out_prestige_valkyrie_gown", name: "Valkyrie Feathered Gown", slot: "outfit", cat: "prestige", cost: 1240, minRank: 1, prestige: true },
+      { id: "ur_void_shroud", name: "Astral Void Shroud", slot: "outfit", cat: "ultra_rare", cost: 1400, minRank: 1, ultraRare: true },
+      { id: "ur_valkyrie_solar", name: "Valkyrie Solar Plate", slot: "outfit", cat: "ultra_rare", cost: 1650, minRank: 1, ultraRare: true },
+      { id: "ur_cyber_kitsune", name: "Cyber-Kitsune Kimono", slot: "outfit", cat: "ultra_rare", cost: 1850, minRank: 1, ultraRare: true },
+      { id: "ur_chronos_regalia", name: "Chronos Clockwork Coat", slot: "outfit", cat: "ultra_rare", cost: 2100, minRank: 1, ultraRare: true },
+      { id: "ur_leviathan_plate", name: "Leviathan Abyssal Armor", slot: "outfit", cat: "ultra_rare", cost: 2350, minRank: 1, ultraRare: true },
+      { id: "ur_prism_gown", name: "Seraphic Prism Gown", slot: "outfit", cat: "ultra_rare", cost: 2600, minRank: 1, ultraRare: true },
+      { id: "ur_oni_shogun", name: "Oni Shogun Carapace", slot: "outfit", cat: "ultra_rare", cost: 2850, minRank: 1, ultraRare: true },
+      { id: "ur_phantom_trench", name: "Aether Phantom Trench", slot: "outfit", cat: "ultra_rare", cost: 3100, minRank: 1, ultraRare: true },
+      { id: "ur_monarch_robes", name: "Celestial Monarch Robes", slot: "outfit", cat: "ultra_rare", cost: 3300, minRank: 1, ultraRare: true },
+      { id: "ur_nova_exosuit", name: "Nova Overdrive Exosuit", slot: "outfit", cat: "ultra_rare", cost: 3500, minRank: 1, ultraRare: true },
+      { id: "bag_aether_satchel", name: "Aether Satchel", slot: "bag", cat: "bag", cost: 0, minRank: 1 },
+      { id: "bag_cyber_duffel", name: "Cyber Tactical Duffel", slot: "bag", cat: "bag", cost: 240, minRank: 1 },
+      { id: "bag_prism_quiver", name: "Prism Core Quiver", slot: "bag", cat: "bag", cost: 380, minRank: 1, prestige: true },
+      { id: "bag_chronos_case", name: "Chronos Gear Case", slot: "bag", cat: "bag", cost: 460, minRank: 1, prestige: true },
+      { id: "bag_star_courier", name: "Starlight Courier Pack", slot: "bag", cat: "bag", cost: 540, minRank: 1, prestige: true },
+      { id: "bag_void_tote", name: "Void Singularity Tote", slot: "bag", cat: "bag", cost: 640, minRank: 1, prestige: true },
+      { id: "head_none", name: "HUD Holo-Visor", slot: "headgear", cat: "headgear", cost: 0, minRank: 1 },
+      { id: "head_shades", name: "Chrome Cyber-Shades", slot: "headgear", cat: "headgear", cost: 150, minRank: 1 },
+      { id: "head_phones", name: "Studio Over-Ear Cans", slot: "headgear", cat: "headgear", cost: 210, minRank: 1 },
+      { id: "head_astral_visor", name: "Astral Prism Visor", slot: "headgear", cat: "headgear", cost: 740, minRank: 1, prestige: true },
+      { id: "head_halo_diadem", name: "Halo Spire Diadem", slot: "headgear", cat: "headgear", cost: 820, minRank: 1, prestige: true },
+      { id: "head_prism_crest", name: "Octa-Prism Crest", slot: "headgear", cat: "headgear", cost: 890, minRank: 1, prestige: true },
+      { id: "head_solar_crown", name: "Solar Flare Crown", slot: "headgear", cat: "headgear", cost: 960, minRank: 1, prestige: true },
+      { id: "head_void_horned_circlet", name: "Void Horn Circlet", slot: "headgear", cat: "headgear", cost: 1040, minRank: 1, prestige: true },
+      { id: "head_cyber_lattice_mask", name: "Lattice Matrix Brow", slot: "headgear", cat: "headgear", cost: 1120, minRank: 1, prestige: true },
+      { id: "wpn_celestial_halberd", name: "Celestial Halberd", slot: "weapon", cat: "weapon", cost: 0, minRank: 1, prestige: true },
+      { id: "wpn_obsidian_reaver", name: "Obsidian Reaver", slot: "weapon", cat: "weapon", cost: 420, minRank: 1, prestige: true },
+      { id: "wpn_aether_glaive", name: "Aether Twin-Edge Glaive", slot: "weapon", cat: "weapon", cost: 560, minRank: 1, prestige: true },
+      { id: "wpn_valkyrie_lance", name: "Valkyrie Winged Lance", slot: "weapon", cat: "weapon", cost: 680, minRank: 1, prestige: true },
+      { id: "wpn_nebula_blade", name: "Nebula Arc Claymore", slot: "weapon", cat: "weapon", cost: 820, minRank: 1, prestige: true },
+      { id: "wpn_sovereign_greatsword", name: "Sovereign Greatsword", slot: "weapon", cat: "weapon", cost: 960, minRank: 1, prestige: true },
+      { id: "holo_orbital_rings", name: "Orbital Gyro Rings", slot: "hologlow", cat: "hologlow", cost: 0, minRank: 1, prestige: true },
+      { id: "holo_star_nova", name: "Pulsing Star Nova", slot: "hologlow", cat: "hologlow", cost: 340, minRank: 1, prestige: true },
+      { id: "holo_prism_crown", name: "Rotating Prism Lattice", slot: "hologlow", cat: "hologlow", cost: 480, minRank: 1, prestige: true },
+      { id: "holo_twin_arcs", name: "Twin Arc Wings", slot: "hologlow", cat: "hologlow", cost: 620, minRank: 1, prestige: true },
+      { id: "holo_lattice_veil", name: "Hex Lattice Veil", slot: "hologlow", cat: "hologlow", cost: 760, minRank: 1, prestige: true },
+      { id: "holo_seraph_halo", name: "Seraphic Crown Halo", slot: "hologlow", cat: "hologlow", cost: 900, minRank: 1, prestige: true }
+    ];
+
+    const JAZZ_TRACKS = {
+      midnight_velvet: { bpm: 72, label: "Dm9 · 72 BPM", chords: [[293.66, 349.23, 440, 523.25], [392, 493.88, 587.33, 698.46], [261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392]], bass: [146.83, 0, 174.61, 0, 196, 0, 164.81, 0, 130.81, 0, 164.81, 0, 110, 0, 146.83, 0] },
+      blue_note_rain: { bpm: 68, label: "Fm9 · 68 BPM", chords: [[349.23, 415.3, 523.25, 622.25], [233.08, 277.18, 349.23, 415.3], [311.13, 392, 466.16, 587.33], [207.65, 261.63, 311.13, 392]], bass: [174.61, 0, 207.65, 0, 116.54, 0, 155.56, 0, 155.56, 0, 196, 0, 103.83, 0, 155.56, 0] },
+      harbor_twilight: { bpm: 76, label: "Cmaj9 · 76 BPM", chords: [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [293.66, 349.23, 440, 523.25], [392, 493.88, 587.33, 698.46]], bass: [130.81, 0, 164.81, 0, 110, 0, 146.83, 0, 146.83, 0, 196, 0, 196, 0, 164.81, 0] },
+      espresso_brass: { bpm: 82, label: "Gm9 · 82 BPM", chords: [[196, 233.08, 293.66, 349.23], [261.63, 311.13, 392, 466.16], [349.23, 440, 523.25, 622.25], [233.08, 293.66, 349.23, 440]], bass: [98, 0, 130.81, 0, 130.81, 0, 174.61, 0, 174.61, 0, 146.83, 0, 116.54, 0, 146.83, 0] },
+      orbital_lounge: { bpm: 70, label: "Am9 · 70 BPM", chords: [[220, 261.63, 329.63, 392], [293.66, 349.23, 440, 523.25], [329.63, 392, 493.88, 587.33], [174.61, 220, 261.63, 329.63]], bass: [110, 0, 146.83, 0, 146.83, 0, 174.61, 0, 164.81, 0, 220, 0, 87.31, 0, 130.81, 0] },
+      autumn_penthouse: { bpm: 74, label: "Ebmaj9 · 74 BPM", chords: [[311.13, 392, 466.16, 587.33], [261.63, 311.13, 392, 466.16], [349.23, 415.3, 523.25, 622.25], [233.08, 293.66, 349.23, 415.3]], bass: [155.56, 0, 196, 0, 130.81, 0, 174.61, 0, 174.61, 0, 233.08, 0, 116.54, 0, 174.61, 0] },
+      silk_brush_waltz: { bpm: 84, label: "Fmaj7 · 84 BPM", chords: [[174.61, 220, 261.63, 329.63], [293.66, 349.23, 440, 523.25], [196, 246.94, 293.66, 349.23], [261.63, 329.63, 392, 466.16]], bass: [87.31, 0, 130.81, 0, 146.83, 0, 110, 0, 98, 0, 146.83, 0, 130.81, 0, 110, 0] },
+      lantern_bossa: { bpm: 88, label: "Bbmaj9 · 88 BPM", chords: [[233.08, 293.66, 349.23, 440], [196, 233.08, 293.66, 349.23], [261.63, 311.13, 392, 466.16], [174.61, 220, 261.63, 311.13]], bass: [116.54, 0, 174.61, 0, 98, 0, 146.83, 0, 130.81, 0, 196, 0, 87.31, 0, 130.81, 0] },
+      starlight_upright: { bpm: 75, label: "Em9 · 75 BPM", chords: [[329.63, 392, 493.88, 587.33], [220, 261.63, 329.63, 392], [293.66, 369.99, 440, 523.25], [246.94, 293.66, 369.99, 440]], bass: [164.81, 0, 220, 0, 110, 0, 146.83, 0, 146.83, 0, 220, 0, 123.47, 0, 185, 0] },
+      cobblestone_mist: { bpm: 66, label: "Dbmaj9 · 66 BPM", chords: [[277.18, 349.23, 415.3, 523.25], [233.08, 277.18, 349.23, 415.3], [311.13, 369.99, 466.16, 554.37], [207.65, 261.63, 311.13, 369.99]], bass: [138.59, 0, 174.61, 0, 116.54, 0, 155.56, 0, 155.56, 0, 207.65, 0, 103.83, 0, 155.56, 0] },
+      indigo_nocturne: { bpm: 71, label: "Bm9 · 71 BPM", chords: [[246.94, 293.66, 369.99, 440], [329.63, 392, 493.88, 587.33], [220, 277.18, 329.63, 392], [185, 220, 277.18, 329.63]], bass: [123.47, 0, 164.81, 0, 164.81, 0, 220, 0, 110, 0, 164.81, 0, 92.5, 0, 138.59, 0] },
+      amber_saxophone: { bpm: 78, label: "Abmaj9 · 78 BPM", chords: [[207.65, 261.63, 311.13, 392], [349.23, 415.3, 523.25, 622.25], [233.08, 277.18, 349.23, 415.3], [311.13, 392, 466.16, 554.37]], bass: [103.83, 0, 155.56, 0, 174.61, 0, 138.59, 0, 116.54, 0, 155.56, 0, 155.56, 0, 130.81, 0] },
+      solstice_terrace: { bpm: 80, label: "Gmaj9 · 80 BPM", chords: [[196, 246.94, 293.66, 369.99], [329.63, 392, 493.88, 587.33], [220, 261.63, 329.63, 392], [293.66, 369.99, 440, 523.25]], bass: [98, 0, 146.83, 0, 164.81, 0, 220, 0, 110, 0, 146.83, 0, 146.83, 0, 220, 0] },
+      moonlit_ferry: { bpm: 69, label: "Cm9 · 69 BPM", chords: [[261.63, 311.13, 392, 466.16], [207.65, 261.63, 311.13, 392], [293.66, 349.23, 415.3, 523.25], [196, 246.94, 293.66, 349.23]], bass: [130.81, 0, 174.61, 0, 103.83, 0, 155.56, 0, 146.83, 0, 207.65, 0, 98, 0, 146.83, 0] },
+      after_hours_suite: { bpm: 65, label: "Dmaj9 · 65 BPM", chords: [[293.66, 369.99, 440, 554.37], [246.94, 293.66, 369.99, 440], [329.63, 392, 493.88, 587.33], [220, 277.18, 329.63, 392]], bass: [146.83, 0, 220, 0, 123.47, 0, 185, 0, 164.81, 0, 220, 0, 110, 0, 164.81, 0] },
+      lofi_tape_study: { bpm: 66, label: "Lofi Tape · 66 BPM", chords: [[220, 261.63, 329.63, 493.88], [174.61, 220, 261.63, 392], [261.63, 329.63, 392, 493.88], [196, 246.94, 293.66, 440]], bass: [110, 0, 164.81, 0, 87.31, 0, 130.81, 0, 130.81, 0, 196, 0, 98, 0, 146.83, 0] },
+      lofi_rain_window: { bpm: 64, label: "Rain Lofi · 64 BPM", chords: [[293.66, 349.23, 440, 523.25], [246.94, 293.66, 369.99, 440], [196, 246.94, 293.66, 392], [261.63, 329.63, 392, 493.88]], bass: [146.83, 0, 0, 146.83, 123.47, 0, 0, 123.47, 98, 0, 0, 98, 130.81, 0, 0, 130.81] },
+      lofi_star_drift: { bpm: 70, label: "Star Drift · 70 BPM", chords: [[261.63, 329.63, 392, 493.88], [329.63, 392, 493.88, 587.33], [220, 261.63, 329.63, 440], [174.61, 220, 261.63, 349.23]], bass: [130.81, 0, 196, 0, 164.81, 0, 246.94, 0, 110, 0, 164.81, 0, 87.31, 0, 130.81, 0] },
+      lofi_velvet_chill: { bpm: 62, label: "Chill · 62 BPM", chords: [[196, 246.94, 293.66, 369.99], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [146.83, 220, 261.63, 329.63]], bass: [98, 0, 0, 0, 110, 0, 0, 0, 87.31, 0, 0, 0, 73.42, 0, 0, 0] }
+    };
+
+    const TYPING_LINES = [
+      "Calm focus turns complex work into clean systems.",
+      "Ten levels unlock a new Station Rank and frame.",
+      "Drag the 3D rig with your cursor to inspect every outfit layer."
+    ];
+
+    let currentUserKey = null;
+    let state = freshState("GUEST");
+    let previewGear = {};
+    let inspectedUser = null;
+    let undoStack = [];
+    let unreadChat = 0;
+    let lastChatLen = 0;
+    let lastReqLen = 0;
+    let lastFeedTop = null;
+    let activeDmFriend = null;
+    let lastDmSig = "";
+    let lastTypingSent = 0;
+    let isSendingDm = false;
+    let isSyncPolling = false;
+    let lastDmRenderTime = 0;
+    let lastFriendsRenderTime = 0;
+    let lastFriendStatusCache = {};
+
+    let avaTick = 0;
+    let avaYaw = 0;
+    let orbitOn = false;
+    let activeFilter = "all";
+    let typeCombo = 0;
+    let isDraggingRig = false;
+    let dragStartX = 0;
+    let dragStartYaw = 0;
+
+    let audioCtx = null;
+    let jazzPlaying = false;
+    let masterGain = null;
+    let analyserNode = null;
+    let freqData = null;
+    let rainGain = null;
+    let jazzTimer = null;
+    let jazzStep = 0;
+    let activeJazzKey = "midnight_velvet";
+    let jazzVol = 0.45;
+    let warmOn = true;
+    let rainOn = false;
+    let sleepTo = null;
+
+    let starDens = 12;
+    let stars = [];
+    let shStars = [];
+    let camPx = 0;
+    let camPy = 0;
+
+    let noteMode = "write";
+    let cardIdx = 0;
+    let cardFlip = false;
+
+    let calY = new Date().getFullYear();
+    let calM = new Date().getMonth();
+    let calSel = dateKey();
+
+    let calcBuf = "";
+    let focSec = 1500;
+    let focTot = 1500;
+    let focInt = null;
+    let bqIdx = 0;
+    let bqRev = false;
+
+    let dodRun = false;
+    let dodSc = 0;
+    let px = 340;
+    let haz = [];
+    let dodId = null;
+
+    let tLine = TYPING_LINES[0];
+    let tStart = null;
+    let tMax = 0;
+    let tPrev = 0;
+
+    let mSeq = [];
+    let mIdx = 0;
+    let mAcc = false;
+
+    let pRun = false;
+    let py = 80;
+    let ay = 80;
+    let ball = { x: 340, y: 105, vx: 4, vy: 2.5 };
+    let ps = 0;
+    let as = 0;
+    let pId = null;
+
+    let cmdCategoryFilter = "all";
+    let cmdSelectedIndex = 0;
+
+    function normHandle(h) {
+      return String(h || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function dateKey(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    document.addEventListener("pointermove", (e) => {
+      document.querySelectorAll(".panel").forEach((p) => {
+        const r = p.getBoundingClientRect();
+        p.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        p.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+    });
+
+    function spawnFloatingText(txt, x, y) {
+      const el = document.createElement("div");
+      el.className = "float-txt";
+      el.textContent = txt;
+      el.style.left = `${Math.max(16, Math.min(window.innerWidth - 220, x || window.innerWidth / 2))}px`;
+      el.style.top = `${Math.max(24, (y || 110) - 10)}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    async function sha256Hex(str) {
+      const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function cloudGet(path) {
+      if (!FIREBASE_DB_URL) return null;
+      try {
+        const r = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+        return r.ok ? await r.json() : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function cloudPut(path, data) {
+      if (!FIREBASE_DB_URL) return false;
+      try {
+        const r = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        return r.ok;
+      } catch {
+        return false;
+      }
+    }
+
+    function makeRig(name, frame = "frame2", hair = "pixie", outfit = "out_y2k_track", oc = "#2563eb", ac = "#facc15", gc = "#38bdf8") {
+      return {
+        presetName: name,
+        frameType: frame,
+        hairStyle: hair,
+        pose: "idle",
+        outfitColor: oc,
+        accColor: ac,
+        glowColor: gc,
+        equipped: {
+          outfit,
+          bag: "bag_aether_satchel",
+          headgear: "head_none",
+          weapon: "wpn_celestial_halberd",
+          hologlow: "holo_orbital_rings"
+        }
+      };
+    }
+
+    function freshState(username) {
+      const tk = dateKey();
+      return {
+        username,
+        recoveryHash: "",
+        createdAt: new Date().toISOString(),
+        bio: "Station 01 operator.",
+        xp: 0,
+        fame: 50,
+        engrams: 350,
+        streakDays: 1,
+        lastActiveDate: tk,
+        lastSeen: Date.now(),
+        bestTypingWpm: 0,
+        architectAscended: false,
+        activeFrame: "Vanta Edge",
+        accentHex: "#ffffff",
+        clockTheme: "default",
+        clock24h: false,
+        weatherCity: "",
+        weatherSkySync: true,
+        lastWeatherCond: "Clear",
+        activeRigIndex: 0,
+        rigs: [
+          makeRig("Street", "frame2", "pixie", "out_y2k_track", "#2563eb", "#facc15", "#38bdf8"),
+          makeRig("Tailored", "frame3", "wolf", "out_fem_skirt", "#e11d48", "#ffffff", "#fb7185"),
+          makeRig("Vanguard", "frame1", "undercut", "out_arm_vanguard", "#1e222d", "#38bdf8", "#c084fc")
+        ],
+        unlockedPoses: ["idle", "combat"],
+        unlockedGear: [
+          "out_y2k_track", "out_fem_skirt",
+          "bag_aether_satchel", "head_none", "head_shades", "head_phones",
+          "wpn_celestial_halberd", "holo_orbital_rings"
+        ],
+        customForgedItems: [],
+        musicProvider: "Spotify",
+        musicUrl: "",
+        flashcards: [
+          { term: "Station Rank", def: "Advances every 10 levels and unlocks higher-tier outfits & frames." }
+        ],
+        calendarEvents: {
+          [tk]: [{ id: "ev1", title: "Station 01 Session", time: "09:00", done: false }]
+        },
+        notes: [
+          { id: "n1", title: "Log", locked: false, content: "# Log\nTerm :: Definition", tasks: [] }
+        ],
+        activeNoteId: "n1"
+      };
+    }
+
+    function pushUndo() {
+      try {
+        undoStack.push(JSON.stringify(state));
+        if (undoStack.length > 12) undoStack.shift();
+      } catch {}
+    }
+
+    function undoLastAction() {
+      if (!undoStack.length) return;
+      try {
+        state = { ...freshState(state.username), ...JSON.parse(undoStack.pop()) };
+        if (state.architectAscended) grantArchitectArmory(state);
+        persistState();
+        refreshAllUI();
+        spawnFloatingText("UNDO APPLIED", window.innerWidth / 2, 100);
+      } catch {}
+    }
+
+    function getRig() {
+      if (!Array.isArray(state.rigs) || !state.rigs.length) {
+        state.rigs = freshState(state.username).rigs;
+      }
+      const idx = Math.max(0, Math.min(state.rigs.length - 1, Number(state.activeRigIndex) || 0));
+      return state.rigs[idx];
+    }
+
+    function allItems(st = state) {
+      return [...(Array.isArray(st.customForgedItems) ? st.customForgedItems : []), ...BASE_EARNABLES];
+    }
+
+    function resolveItemName(st, id) {
+      if (!id || id === "none") return "None";
+      const found = allItems(st).find((x) => x.id === id);
+      if (found?.name) return found.name;
+      if (String(id).startsWith("custom_")) {
+        const parts = String(id).split("_");
+        const slot = parts[1] ? parts[1].toUpperCase() : "FORGED";
+        return `${slot} Relic`;
+      }
+      return id;
+    }
+
+    function getLevel() {
+      if (state.architectAscended) return { level: 100, pct: 100 };
+      const xp = Math.max(0, Number(state.xp) || 0);
+      return {
+        level: Math.floor(xp / 120) + 1,
+        pct: Math.min(100, Math.round(((xp % 120) / 120) * 100))
+      };
+    }
+
+    function getRank() {
+      return state.architectAscended
+        ? RANKS[9]
+        : RANKS[Math.min(9, Math.floor(getLevel().level / 10))];
+    }
+
+    function isHighTierOperator(st = state) {
+      const lvl = st.architectAscended ? 100 : Math.floor((Number(st.xp) || 0) / 120) + 1;
+      const rk = st.architectAscended ? 10 : Math.min(10, Math.floor(lvl / 10) + 1);
+      return !!(st.architectAscended || lvl >= 100 || rk >= 10);
+    }
+
+    function applyPrestigeStyling(st = state) {
+      const high = isHighTierOperator(st);
+      const profBtn = document.querySelector(".prof-btn");
+      const archBadge = document.getElementById("headerArchitectBadge");
+      const rankLbl = document.getElementById("headerRankLabel");
+
+      if (profBtn) {
+        profBtn.style.borderColor = high ? "rgba(255, 255, 255, 0.72)" : "rgba(255, 255, 255, 0.15)";
+        profBtn.style.background = high
+          ? "linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(192, 132, 252, 0.14))"
+          : "rgba(255, 255, 255, 0.04)";
+        profBtn.style.boxShadow = high
+          ? "0 0 22px rgba(56, 189, 248, 0.42), 0 0 12px rgba(192, 132, 252, 0.32), inset 0 0 10px rgba(255, 255, 255, 0.14)"
+          : "none";
+      }
+
+      if (rankLbl) {
+        rankLbl.style.color = high ? "#ffffff" : "var(--txt)";
+        rankLbl.style.textShadow = high ? "0 0 12px rgba(56, 189, 248, 0.85), 0 0 20px rgba(255, 255, 255, 0.55)" : "none";
+      }
+
+      if (archBadge) {
+        archBadge.style.background = "linear-gradient(135deg, #ffffff 0%, #bae6fd 50%, #f5d0fe 100%)";
+        archBadge.style.color = "#050508";
+        archBadge.style.boxShadow = "0 0 16px rgba(255, 255, 255, 0.85), 0 0 26px rgba(56, 189, 248, 0.55)";
+      }
+    }
+
+    function grantArchitectArmory(st) {
+      const allIds = allItems(st).map((g) => g.id);
+      st.architectAscended = true;
+      st.xp = Math.max(Number(st.xp) || 0, 12000);
+      st.engrams = Math.max(Number(st.engrams) || 0, 99999);
+      st.fame = Math.max(Number(st.fame) || 0, 9999);
+      st.activeFrame = "Sovereign Prime";
+      st.unlockedPoses = POSES.map((p) => p.id);
+      st.unlockedGear = Array.from(new Set([...(Array.isArray(st.unlockedGear) ? st.unlockedGear : []), ...allIds]));
+
+      const activeRig = st.rigs?.[Number(st.activeRigIndex) || 0];
+      if (activeRig) {
+        activeRig.equipped = {
+          outfit: activeRig.equipped?.outfit || "ur_nova_exosuit",
+          bag: activeRig.equipped?.bag || "bag_prism_quiver",
+          headgear: activeRig.equipped?.headgear || "head_solar_crown",
+          weapon: activeRig.equipped?.weapon || "wpn_sovereign_greatsword",
+          hologlow: activeRig.equipped?.hologlow || "holo_seraph_halo"
+        };
+      }
+    }
+
+    function awardProgress(fame, eng, ev, xpOv = null) {
+      const prevR = getRank().rank;
+      const prevL = getLevel().level;
+      const xpG = xpOv !== null ? xpOv : fame + 10;
+      state.xp = (Number(state.xp) || 0) + xpG;
+      state.fame = (Number(state.fame) || 0) + fame;
+      if (!state.architectAscended) state.engrams = (Number(state.engrams) || 0) + eng;
+      if (getRank().rank > prevR) {
+        state.activeFrame = getRank().frame;
+        spawnFloatingText(`RANK ${getRank().rank} UNLOCKED`, window.innerWidth / 2, 90);
+      } else if (getLevel().level > prevL) {
+        spawnFloatingText(`LEVEL ${getLevel().level}`, window.innerWidth / 2, 90);
+      } else if (ev?.clientX) {
+        spawnFloatingText(`+${xpG} XP · +${fame} FAME`, ev.clientX, ev.clientY);
+      }
+      persistState();
+      updateHeader();
+      renderAvatarStudio();
+    }
+
+    function toggleForgotMode(force) {
+      const r = document.getElementById("authRecovBox");
+      const l = document.getElementById("authLoginBox");
+      if (!r || !l) return;
+      const show = typeof force === "boolean" ? force : r.style.display === "none";
+      r.style.display = show ? "flex" : "none";
+      l.style.display = show ? "none" : "flex";
+      const err = document.getElementById("authErrorMsg");
+      if (err) err.textContent = "";
+    }
+
+    async function handleAccountAuth() {
+      const u = document.getElementById("authUsername")?.value.trim() || "";
+      const p = document.getElementById("authPasscode")?.value || "";
+      const rec = document.getElementById("authRecoveryPhrase")?.value.trim() || "";
+      const err = document.getElementById("authErrorMsg");
+      if (!u || p.length < 3) {
+        if (err) err.textContent = "Enter a handle and passcode (3+ chars).";
+        return;
+      }
+      const k = normHandle(u);
+      if (!k) {
+        if (err) err.textContent = "Use letters, numbers, _ or - in handle.";
+        return;
+      }
+      const ph = await sha256Hex(p);
+      const rh = rec ? await sha256Hex(rec.toLowerCase()) : "";
+      let localAccs = {};
+      try {
+        localAccs = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      } catch {}
+      const cloudAcc = await cloudGet(`accounts/${k}`);
+      const accs = { ...localAccs, ...(cloudAcc ? { [k]: cloudAcc } : {}) };
+
+      if (accs[k]) {
+        if (accs[k].passHash !== ph) {
+          if (err) err.textContent = "Incorrect passcode.";
+          return;
+        }
+      } else {
+        accs[k] = { displayName: u, passHash: ph, recoveryHash: rh };
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
+        await cloudPut(`accounts/${k}`, accs[k]);
+      }
+
+      currentUserKey = k;
+      localStorage.setItem(SESSION_KEY, k);
+      let localSaved = null;
+      try {
+        localSaved = JSON.parse(localStorage.getItem(`oo_u_${k}`) || "null");
+      } catch {}
+      const cloudSaved = await cloudGet(`users/${k}`);
+      const saved = cloudSaved || localSaved;
+      state = saved ? { ...freshState(u), ...saved, username: saved.username || u } : freshState(u);
+      if (rh && !state.recoveryHash) state.recoveryHash = rh;
+      if (state.architectAscended) grantArchitectArmory(state);
+      await persistState();
+      if (err) err.textContent = "";
+      document.getElementById("authGate")?.classList.add("hidden");
+      refreshAllUI();
+      runLiveSyncPoll(true);
+    }
+
+    async function handlePasswordRecovery() {
+      const k = normHandle(document.getElementById("recovHandleInput")?.value.trim() || "");
+      const v = document.getElementById("recovVerifyInput")?.value.trim() || "";
+      const np = document.getElementById("recovNewPassInput")?.value || "";
+      const nd = document.getElementById("recovNewDisplayInput")?.value.trim() || "";
+      const err = document.getElementById("authErrorMsg");
+      if (!k || !v || np.length < 3) {
+        if (err) err.textContent = "Fill handle, recovery phrase/key, and new passcode.";
+        return;
+      }
+      let localAccs = {};
+      try {
+        localAccs = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      } catch {}
+      const cloudAcc = await cloudGet(`accounts/${k}`);
+      const accs = { ...localAccs, ...(cloudAcc ? { [k]: cloudAcc } : {}) };
+      const vh = await sha256Hex(v.toLowerCase());
+      const rh = await sha256Hex(v);
+      const archH = [
+        ...(MY_SECRET_PHRASE ? [await sha256Hex(MY_SECRET_PHRASE)] : []),
+        ...(SARAHI_SECRET_PHRASE ? [await sha256Hex(SARAHI_SECRET_PHRASE)] : [])
+      ];
+      if (accs[k]?.recoveryHash !== vh && !archH.includes(vh) && !archH.includes(rh)) {
+        if (err) err.textContent = "Recovery check failed.";
+        return;
+      }
+      accs[k] = {
+        ...(accs[k] || {}),
+        displayName: nd || accs[k]?.displayName || k,
+        passHash: await sha256Hex(np)
+      };
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
+      await cloudPut(`accounts/${k}`, accs[k]);
+      currentUserKey = k;
+      localStorage.setItem(SESSION_KEY, k);
+      let localSaved = null;
+      try {
+        localSaved = JSON.parse(localStorage.getItem(`oo_u_${k}`) || "null");
+      } catch {}
+      const cloudSaved = await cloudGet(`users/${k}`);
+      const saved = cloudSaved || localSaved;
+      state = { ...freshState(accs[k].displayName), ...(saved || {}), username: accs[k].displayName };
+      if (state.architectAscended) grantArchitectArmory(state);
+      await persistState();
+      toggleForgotMode(false);
+      document.getElementById("authGate")?.classList.add("hidden");
+      refreshAllUI();
+    }
+
+    async function updateDisplayHandle() {
+      const inp = document.getElementById("selfDisplayHandleInput");
+      const v = inp?.value.trim() || "";
+      if (!v || !currentUserKey) return;
+      pushUndo();
+      state.username = v;
+      let accs = {};
+      try {
+        accs = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      } catch {}
+      if (accs[currentUserKey]) {
+        accs[currentUserKey].displayName = v;
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
+        await cloudPut(`accounts/${currentUserKey}`, accs[currentUserKey]);
+      }
+      if (inp) inp.value = "";
+      await persistState();
+      updateHeader();
+      openProfileModal("self");
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(SESSION_KEY);
+      const pass = document.getElementById("authPasscode");
+      if (pass) pass.value = "";
+      document.getElementById("authGate")?.classList.remove("hidden");
+    }
+
+    async function resumeSession() {
+      const k = localStorage.getItem(SESSION_KEY);
+      if (!k) return;
+      let accs = {};
+      let raw = null;
+      try {
+        accs = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+        raw = JSON.parse(localStorage.getItem(`oo_u_${k}`) || "null");
+      } catch {}
+      const cloudSaved = await cloudGet(`users/${k}`);
+      const saved = cloudSaved || raw;
+      if (saved || accs[k]) {
+        const displayName = saved?.username || accs[k]?.displayName || k;
+        currentUserKey = k;
+        state = { ...freshState(displayName), ...(saved || {}), username: displayName };
+        if (state.architectAscended) grantArchitectArmory(state);
+        document.getElementById("authGate")?.classList.add("hidden");
+        refreshAllUI();
+        runLiveSyncPoll(true);
+      }
+    }
+
+    async function persistState(toast = false) {
+      if (!currentUserKey) return;
+      state.lastSeen = Date.now();
+      try {
+        localStorage.setItem(`oo_u_${currentUserKey}`, JSON.stringify(state));
+      } catch {}
+      if (FIREBASE_DB_URL) await cloudPut(`users/${currentUserKey}`, state);
+      if (toast) spawnFloatingText("SYNCED", window.innerWidth / 2, 95);
+    }
+
+    async function verifyArchitectKey(ev) {
+      const inp = document.getElementById("architectKeyInput");
+      const raw = inp?.value.trim() || "";
+      if (!ARCHITECT_USERS.includes(normHandle(state.username))) {
+        return alert("Architect signature restricted.");
+      }
+      const h = await sha256Hex(raw);
+      const valid = [
+        MY_SECRET_PHRASE ? await sha256Hex(MY_SECRET_PHRASE) : "",
+        SARAHI_SECRET_PHRASE ? await sha256Hex(SARAHI_SECRET_PHRASE) : ""
+      ];
+      if (!valid.includes(h)) return alert("Invalid key.");
+      if (inp) inp.value = "";
+      previewGear = {};
+      const prevBan = document.getElementById("previewBanner");
+      if (prevBan) prevBan.style.display = "none";
+      grantArchitectArmory(state);
+      const rb = document.getElementById("architectRibbon");
+      if (rb) {
+        rb.classList.remove("active");
+        void rb.offsetWidth;
+        rb.classList.add("active");
+      }
+      await persistState();
+      refreshAllUI();
+      openProfileModal("self");
+    }
+
+    async function loadFriends() {
+      const c = await cloudGet("friends");
+      if (c && typeof c === "object") {
+        localStorage.setItem(FRIENDS_KEY, JSON.stringify(c));
+        return {
+          requests: Array.isArray(c.requests) ? c.requests : [],
+          accepted: c.accepted && typeof c.accepted === "object" ? c.accepted : {}
+        };
+      }
+      try {
+        const p = JSON.parse(localStorage.getItem(FRIENDS_KEY) || '{"requests":[],"accepted":{}}');
+        return {
+          requests: Array.isArray(p.requests) ? p.requests : [],
+          accepted: p.accepted && typeof p.accepted === "object" ? p.accepted : {}
+        };
+      } catch {
+        return { requests: [], accepted: {} };
+      }
+    }
+
+    async function sendFriendRequestByInput(ev) {
+      const inp = document.getElementById("friendHandleInput");
+      const t = inp?.value.trim() || "";
+      if (!t) return;
+      inp.value = "";
+      const mk = normHandle(state.username);
+      const tk = normHandle(t);
+      if (!tk || tk === mk) return;
+      const g = await loadFriends();
+      if ((g.accepted[mk] || []).some((f) => normHandle(f) === tk)) return alert("Already friends.");
+      if (g.requests.some((r) => normHandle(r.from) === mk && normHandle(r.to) === tk)) return alert("Request pending.");
+      g.requests.push({ id: "req_" + Date.now(), from: state.username, to: t });
+      localStorage.setItem(FRIENDS_KEY, JSON.stringify(g));
+      await renderFriendsPanel(true);
+      spawnFloatingText(`SENT → ${t.toUpperCase()}`, ev?.clientX, ev?.clientY);
+      if (FIREBASE_DB_URL) await cloudPut("friends", g);
+    }
+
+    async function respondFriend(id, ok, ev) {
+      const g = await loadFriends();
+      const req = g.requests.find((r) => r.id === id);
+      if (!req) return;
+      g.requests = g.requests.filter((r) => r.id !== id);
+      const mk = normHandle(state.username);
+      const okk = normHandle(req.from);
+      if (ok) {
+        g.accepted[mk] = Array.from(new Set([...(g.accepted[mk] || []), req.from]));
+        g.accepted[okk] = Array.from(new Set([...(g.accepted[okk] || []), state.username]));
+        awardProgress(25, 20, ev, 35);
+      }
+      localStorage.setItem(FRIENDS_KEY, JSON.stringify(g));
+      await renderFriendsPanel(true);
+      if (FIREBASE_DB_URL) await cloudPut("friends", g);
+    }
+
+    async function renderFriendsPanel(force = false) {
+      const incBox = document.getElementById("incomingRequestsList");
+      const frBox = document.getElementById("friendsRosterList");
+      if (!incBox || !frBox) return;
+
+      const activeEl = document.activeElement;
+      if (!force && activeEl && activeEl.id === "friendHandleInput" && activeEl.value.length > 0) {
+        return;
+      }
+
+      const now = Date.now();
+      if (!force && now - lastFriendsRenderTime < 3000) return;
+      lastFriendsRenderTime = now;
+
+      const g = await loadFriends();
+      const mk = normHandle(state.username);
+      const inc = g.requests.filter((r) => normHandle(r.to) === mk);
+      const fr = g.accepted[mk] || [];
+      const reqBadge = document.getElementById("reqBadgeCount");
+      if (reqBadge) reqBadge.textContent = inc.length ? `(${inc.length})` : "";
+
+      const pill = document.getElementById("dockSocialUnreadPill");
+      const tot = unreadChat + inc.length;
+      if (pill) {
+        pill.style.display = tot > 0 ? "inline-block" : "none";
+        pill.textContent = String(tot);
+      }
+
+      const nextIncHtml = inc.length
+        ? inc.map((r) => `<div class="row-item incoming-anim"><span><strong>${esc(r.from)}</strong></span><div style="display:flex;gap:4px"><button class="btn btn-sm btn-primary" onclick="respondFriend('${r.id}',true,event)">Accept</button><button class="btn btn-sm" onclick="respondFriend('${r.id}',false,event)">×</button></div></div>`).join("")
+        : `<div class="sub">No requests</div>`;
+      if (incBox.innerHTML !== nextIncHtml) incBox.innerHTML = nextIncHtml;
+
+      if (!fr.length) {
+        const emptyHtml = `<div class="sub">No friends yet</div>`;
+        if (frBox.innerHTML !== emptyHtml) frBox.innerHTML = emptyHtml;
+        return;
+      }
+
+      const rows = await Promise.all(
+        fr.map(async (f) => {
+          const fk = normHandle(f);
+          let on = !!lastFriendStatusCache[fk];
+          if (FIREBASE_DB_URL && (force || now - (lastFriendStatusCache[fk + "_ts"] || 0) > 6000)) {
+            const rem = await cloudGet(`users/${fk}`);
+            on = !!(rem?.lastSeen && Date.now() - Number(rem.lastSeen) < 18000);
+            lastFriendStatusCache[fk] = on;
+            lastFriendStatusCache[fk + "_ts"] = Date.now();
+          }
+          const isOpenDm = activeDmFriend && normHandle(activeDmFriend) === fk;
+          return `<div class="row-item ${isOpenDm ? "active" : ""}"><span><span class="dot ${on ? "on" : "off"}"></span><strong>${esc(f)}</strong></span><div style="display:flex;gap:4px"><button class="btn btn-sm btn-primary" onclick="openDm('${esc(f)}')">DM</button><button class="btn btn-sm" onclick="openProfileModal('${esc(f)}')">Card</button></div></div>`;
+        })
+      );
+      const nextFrHtml = rows.join("");
+      if (frBox.innerHTML !== nextFrHtml) frBox.innerHTML = nextFrHtml;
+    }
+
+    function dmThreadId(a, b) {
+      return [normHandle(a), normHandle(b)].sort().join("__");
+    }
+
+    async function deriveDmKey(tid) {
+      const mat = await crypto.subtle.importKey("raw", new TextEncoder().encode(tid), { name: "PBKDF2" }, false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: new TextEncoder().encode("OO_S01_DM_V1"), iterations: 80000, hash: "SHA-256" },
+        mat,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptDm(tid, plain) {
+      const k = await deriveDmKey(tid);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(plain));
+      const b64 = (a) => btoa(String.fromCharCode(...new Uint8Array(a)));
+      return { ivB64: b64(iv), cipherB64: b64(c) };
+    }
+
+    async function decryptDm(tid, ivB64, cB64) {
+      try {
+        const k = await deriveDmKey(tid);
+        const u8 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+        const p = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u8(ivB64) }, k, u8(cB64));
+        return new TextDecoder().decode(p);
+      } catch {
+        return "[Encrypted]";
+      }
+    }
+
+    function openDm(friend) {
+      activeDmFriend = friend;
+      lastDmSig = "";
+      lastDmRenderTime = 0;
+      const w = document.getElementById("dmMiniWidget");
+      if (!w) return;
+      w.style.display = "flex";
+      w.classList.remove("min");
+      const minBtn = document.getElementById("dmMinimizeBtn");
+      if (minBtn) minBtn.textContent = "−";
+      const titleEl = document.getElementById("dmMiniTitle");
+      if (titleEl) titleEl.textContent = `🔒 AES-GCM // ${friend.toUpperCase()}`;
+      safeRenderDmStrip(true);
+      pollDmTyping();
+    }
+
+    function toggleDmMiniCollapse() {
+      const w = document.getElementById("dmMiniWidget");
+      if (!w) return;
+      const m = w.classList.toggle("min");
+      const minBtn = document.getElementById("dmMinimizeBtn");
+      if (minBtn) minBtn.textContent = m ? "+" : "−";
+    }
+
+    function closeDmMiniWidget() {
+      activeDmFriend = null;
+      lastDmSig = "";
+      const w = document.getElementById("dmMiniWidget");
+      if (w) w.style.display = "none";
+    }
+
+    async function notifyDmTyping() {
+      if (!activeDmFriend || !currentUserKey) return;
+      const now = Date.now();
+      if (now - lastTypingSent < 1100) return;
+      lastTypingSent = now;
+      const tid = dmThreadId(state.username, activeDmFriend);
+      const rec = { user: state.username, ts: now };
+      localStorage.setItem(`oo_typ_${tid}_${currentUserKey}`, JSON.stringify(rec));
+      if (FIREBASE_DB_URL) await cloudPut(`dmTyping/${tid}/${currentUserKey}`, rec);
+    }
+
+    async function pollDmTyping() {
+      const ind = document.getElementById("dmTypingIndicator");
+      if (!activeDmFriend || !ind) return;
+      const tid = dmThreadId(state.username, activeDmFriend);
+      const pk = normHandle(activeDmFriend);
+      let rec = FIREBASE_DB_URL ? await cloudGet(`dmTyping/${tid}/${pk}`) : null;
+      if (!rec) {
+        try {
+          rec = JSON.parse(localStorage.getItem(`oo_typ_${tid}_${pk}`) || "null");
+        } catch {}
+      }
+      const txt = rec && Date.now() - Number(rec.ts || 0) < 3500 ? `● ${activeDmFriend} is typing...` : "";
+      if (ind.textContent !== txt) ind.textContent = txt;
+    }
+
+    async function dispatchDm(plain) {
+      if (!activeDmFriend || !plain) return;
+      const tid = dmThreadId(state.username, activeDmFriend);
+      const enc = await encryptDm(tid, plain);
+      const key = `oo_dm_${tid}`;
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(key) || "[]");
+      } catch {}
+      const msgObj = {
+        id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        sender: state.username,
+        ivB64: enc.ivB64,
+        cipherB64: enc.cipherB64
+      };
+      list.push(msgObj);
+      list = list.slice(-30);
+      localStorage.setItem(key, JSON.stringify(list));
+      lastDmSig = "";
+      await renderDmStrip(list);
+      if (FIREBASE_DB_URL) await cloudPut(`dms/${tid}`, list);
+    }
+
+    async function sendEncryptedDm() {
+      if (isSendingDm) return;
+      const i = document.getElementById("dmMiniInput");
+      const p = i?.value.trim() || "";
+      if (!p || !activeDmFriend) return;
+      isSendingDm = true;
+      i.value = "";
+      try {
+        await dispatchDm(p);
+      } finally {
+        isSendingDm = false;
+        i.focus();
+      }
+    }
+
+    async function pingStanceInDm() {
+      if (activeDmFriend && !isSendingDm) {
+        isSendingDm = true;
+        try {
+          await dispatchDm(`[POSE: ${(getRig().pose || "idle").toUpperCase()}]`);
+        } finally {
+          isSendingDm = false;
+        }
+      }
+    }
+
+    async function safeRenderDmStrip(force = false) {
+      if (!activeDmFriend || isSendingDm) return;
+      const w = document.getElementById("dmMiniWidget");
+      if (!w || w.classList.contains("min")) return;
+      const activeEl = document.activeElement;
+      if (!force && activeEl && activeEl.id === "dmMiniInput" && activeEl.value.length > 0) {
+        return;
+      }
+      const now = Date.now();
+      if (!force && now - lastDmRenderTime < 1400) return;
+      lastDmRenderTime = now;
+      await renderDmStrip();
+    }
+
+    async function renderDmStrip(ov = null) {
+      const strip = document.getElementById("dmLiveStrip");
+      if (!activeDmFriend || !strip) return;
+      const tid = dmThreadId(state.username, activeDmFriend);
+      const key = `oo_dm_${tid}`;
+      let list = Array.isArray(ov) ? ov : null;
+      if (!list && FIREBASE_DB_URL) {
+        const c = await cloudGet(`dms/${tid}`);
+        if (Array.isArray(c)) {
+          list = c;
+          localStorage.setItem(key, JSON.stringify(c));
+        }
+      }
+      if (!list) {
+        try {
+          list = JSON.parse(localStorage.getItem(key) || "[]");
+        } catch {
+          list = [];
+        }
+      }
+      const recent = list.slice(-5);
+      const sig = `${tid}|${recent.map((m) => m.id).join(",")}`;
+      if (sig === lastDmSig && !ov) return;
+      lastDmSig = sig;
+      if (!recent.length) {
+        const emptyHtml = `<div class="sub">Encrypted channel with ${esc(activeDmFriend)}.</div>`;
+        if (strip.innerHTML !== emptyHtml) strip.innerHTML = emptyHtml;
+        return;
+      }
+      const lines = await Promise.all(
+        recent.map(async (m) => `<div><strong>${esc(m.sender)}:</strong> ${esc(await decryptDm(tid, m.ivB64, m.cipherB64))}</div>`)
+      );
+      const html = lines.join("");
+      if (strip.innerHTML !== html) {
+        const nearBottom = strip.scrollHeight - strip.scrollTop - strip.clientHeight < 28;
+        strip.innerHTML = html;
+        if (nearBottom || ov) strip.scrollTop = strip.scrollHeight;
+      }
+    }
+
+    function clearUnreadChat() {
+      unreadChat = 0;
+      const b = document.getElementById("chatUnreadBadge");
+      if (b) b.style.display = "none";
+      const pill = document.getElementById("dockSocialUnreadPill");
+      const incCount = parseInt((document.getElementById("reqBadgeCount")?.textContent || "").replace(/[^0-9]/g, ""), 10) || 0;
+      if (pill) {
+        pill.style.display = incCount > 0 ? "inline-block" : "none";
+        if (incCount > 0) pill.textContent = String(incCount);
+      }
+    }
+
+    async function runLiveSyncPoll(init = false) {
+      if (!currentUserKey || isSyncPolling) return;
+      isSyncPolling = true;
+      try {
+        await persistState(false);
+        const dockChat = document.getElementById("dock-chat");
+        const chatVisible = dockChat && dockChat.style.display !== "none";
+        const subChatVisible = chatVisible && document.getElementById("socialSubChat")?.style.display !== "none";
+
+        if (FIREBASE_DB_URL) {
+          const msgs = await getChat();
+          if (Array.isArray(msgs)) {
+            if (!init && msgs.length > lastChatLen) {
+              const fr = msgs.slice(lastChatLen).filter((m) => normHandle(m.sender) !== currentUserKey);
+              if (fr.length && !subChatVisible) {
+                unreadChat += fr.length;
+                const b = document.getElementById("chatUnreadBadge");
+                if (b) {
+                  b.textContent = `+${unreadChat}`;
+                  b.style.display = "inline-block";
+                }
+              }
+            }
+            lastChatLen = msgs.length;
+            localStorage.setItem(CHAT_KEY, JSON.stringify(msgs));
+            if (subChatVisible) await renderMessenger();
+          }
+
+          const fp = await getFeed();
+          if (Array.isArray(fp)) {
+            const top = fp[0]?.id || null;
+            localStorage.setItem(FEED_KEY, JSON.stringify(fp));
+            if (!init && top && top !== lastFeedTop) {
+              lastFeedTop = top;
+              if (document.getElementById("view-feed")?.style.display !== "none") renderFeed(fp);
+            }
+          }
+        }
+
+        const g = await loadFriends();
+        const inc = g.requests.filter((r) => normHandle(r.to) === currentUserKey);
+        if (!init && inc.length > lastReqLen) {
+          spawnFloatingText("NEW FRIEND REQUEST", window.innerWidth - 170, 130);
+        }
+        lastReqLen = inc.length;
+
+        const pill = document.getElementById("dockSocialUnreadPill");
+        const tot = unreadChat + inc.length;
+        if (pill) {
+          pill.style.display = tot > 0 ? "inline-block" : "none";
+          pill.textContent = String(tot);
+        }
+
+        if (chatVisible) {
+          await renderFriendsPanel(false);
+          if (activeDmFriend) {
+            await safeRenderDmStrip(false);
+            await pollDmTyping();
+          }
+        }
+      } finally {
+        isSyncPolling = false;
+      }
+    }
+
+    function setYaw(d) {
+      avaYaw = ((Number(d) || 0) + 540) % 360 - 180;
+      const r = document.getElementById("yawAngleReadout");
+      if (r) r.textContent = `${Math.round(avaYaw)}°`;
+    }
+
+    function toggleAutoOrbit() {
+      orbitOn = !orbitOn;
+      const btn = document.getElementById("autoOrbitBtn");
+      if (btn) btn.textContent = `Orbit: ${orbitOn ? "ON" : "OFF"}`;
+    }
+
+    function slotItem(s) {
+      return Object.prototype.hasOwnProperty.call(previewGear, s)
+        ? previewGear[s]
+        : (getRig().equipped?.[s] || "none");
+    }
+
+    function unequipSlot(s) {
+      pushUndo();
+      getRig().equipped[s] = "none";
+      delete previewGear[s];
+      const prevBan = document.getElementById("previewBanner");
+      if (prevBan) prevBan.style.display = "none";
+      persistState();
+      renderAvatarStudio();
+    }
+
+    function clearEquippedGear() {
+      pushUndo();
+      getRig().equipped = {
+        outfit: "none",
+        bag: "none",
+        headgear: "none",
+        weapon: "none",
+        hologlow: "none"
+      };
+      previewGear = {};
+      const prevBan = document.getElementById("previewBanner");
+      if (prevBan) prevBan.style.display = "none";
+      persistState();
+      renderAvatarStudio();
+    }
+
+    function cycleUnlockedStance() {
+      const r = getRig();
+      const rk = getRank().rank;
+      const u = state.architectAscended
+        ? POSES.map((p) => p.id)
+        : POSES.filter((p) => state.unlockedPoses.includes(p.id) && rk >= (p.minRank || 1)).map((p) => p.id);
+      if (!u.length) return;
+      r.pose = u[(u.indexOf(r.pose) + 1 + u.length) % u.length];
+      persistState();
+      renderAvatarStudio();
+    }
+
+    (() => {
+      const cvs = document.getElementById("fullAvatarCanvas");
+      if (!cvs) return;
+      cvs.addEventListener("pointerdown", (e) => {
+        isDraggingRig = true;
+        orbitOn = false;
+        const btn = document.getElementById("autoOrbitBtn");
+        if (btn) btn.textContent = "Orbit: OFF";
+        dragStartX = e.clientX;
+        dragStartYaw = avaYaw;
+        cvs.style.cursor = "grabbing";
+        try { cvs.setPointerCapture(e.pointerId); } catch {}
+      });
+      cvs.addEventListener("pointermove", (e) => {
+        if (!isDraggingRig) return;
+        setYaw(dragStartYaw + (e.clientX - dragStartX) * 1.1);
+      });
+      const endDrag = () => {
+        isDraggingRig = false;
+        cvs.style.cursor = "grab";
+      };
+      cvs.addEventListener("pointerup", endDrag);
+      cvs.addEventListener("pointercancel", endDrag);
+    })();
+
+    function p3(x, y, z, yaw) {
+      const cy = Math.cos(yaw);
+      const sy = Math.sin(yaw);
+      const rx = x * cy - z * sy;
+      const rz = x * sy + z * cy;
+      const sc = 290 / (290 + rz);
+      return { x: rx * sc, y: y * sc, z: rz, sc };
+    }
+
+    function shade(hex, f) {
+      const c = (hex || "#2563eb").replace("#", "");
+      if (c.length !== 6) return hex || "#2563eb";
+      const r = Math.min(255, Math.round(parseInt(c.slice(0, 2), 16) * f));
+      const g = Math.min(255, Math.round(parseInt(c.slice(2, 4), 16) * f));
+      const b = Math.min(255, Math.round(parseInt(c.slice(4, 6), 16) * f));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function getAudioLevel() {
+      if (!analyserNode || !jazzPlaying || !freqData) return 0;
+      analyserNode.getByteFrequencyData(freqData);
+      let s = 0;
+      for (let i = 0; i < 8; i++) s += freqData[i];
+      const v = s / (8 * 255);
+      document.querySelectorAll("#eqBars span").forEach((sp, i) => {
+        sp.style.height = `${Math.max(3, Math.min(13, Math.round(3 + v * 11 * ((i % 2) + 0.6))))}px`;
+      });
+      return v;
+    }
+
+    function renderShopEmblemHtml(it, rig) {
+      const gc = rig.glowColor || "#38bdf8";
+      const ac = rig.accColor || "#facc15";
+      const stroke = it.ultraRare ? "#facc15" : (it.prestige ? "#e9d5ff" : gc);
+      if (it.slot === "weapon") {
+        return `<svg width="64" height="36" viewBox="0 0 64 36"><line x1="8" y1="28" x2="54" y2="8" stroke="${stroke}" stroke-width="2.5"/><polygon points="58,6 46,7 51,16" fill="${ac}" stroke="#ffffff" stroke-width="1.2"/></svg>`;
+      }
+      if (it.slot === "hologlow") {
+        return `<svg width="64" height="36" viewBox="0 0 64 36"><ellipse cx="32" cy="18" rx="22" ry="8" fill="none" stroke="${stroke}" stroke-width="2"/><polygon points="32,4 36,18 32,32 28,18" fill="none" stroke="${ac}" stroke-width="1.4"/></svg>`;
+      }
+      if (it.slot === "bag") {
+        return `<svg width="64" height="36" viewBox="0 0 64 36"><rect x="20" y="10" width="24" height="18" rx="4" fill="rgba(255,255,255,0.08)" stroke="${stroke}" stroke-width="2"/><line x1="26" y1="10" x2="26" y2="5" stroke="${ac}" stroke-width="2"/><line x1="38" y1="10" x2="38" y2="5" stroke="${ac}" stroke-width="2"/></svg>`;
+      }
+      if (it.slot === "headgear") {
+        return `<svg width="64" height="36" viewBox="0 0 64 36"><polygon points="32,5 44,18 32,31 20,18" fill="rgba(255,255,255,0.06)" stroke="${stroke}" stroke-width="2"/><rect x="18" y="15" width="28" height="6" rx="2" fill="${ac}" opacity="0.85"/></svg>`;
+      }
+      return `<svg width="64" height="36" viewBox="0 0 64 36"><polygon points="20,7 44,7 50,29 14,29" fill="rgba(255,255,255,0.07)" stroke="${stroke}" stroke-width="2"/><polygon points="32,11 39,18 32,25 25,18" fill="none" stroke="${ac}" stroke-width="1.5"/></svg>`;
+    }
+
+    function drawAvatarRig(cvs, scale = 1, studio = false) {
+      if (!cvs) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = cvs.clientWidth || parseInt(cvs.width, 10);
+      const h = cvs.clientHeight || parseInt(cvs.height, 10);
+      if (!w || !h) return;
+      if (cvs.width !== Math.round(w * dpr) || cvs.height !== Math.round(h * dpr)) {
+        cvs.width = Math.round(w * dpr);
+        cvs.height = Math.round(h * dpr);
+      }
+      const ctx = cvs.getContext("2d");
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      ctx.translate(w / 2, h * 0.54);
+      ctx.scale(scale, scale);
+
+      const rig = getRig();
+      const t = avaTick;
+      const pose = rig.pose;
+      const frame = rig.frameType || "frame2";
+      const hair = rig.hairStyle || "pixie";
+      const outId = slotItem("outfit");
+      const outMeta = allItems(state).find((i) => i.id === outId);
+      const isLavenderGown = outId === "out_prestige_lavender_gown";
+      const isPrest = !!(outMeta?.prestige || outMeta?.ultraRare);
+      const isUltra = !!outMeta?.ultraRare;
+      const highTier = isHighTierOperator(state);
+      const spinOffset = pose === "hover_spin" ? (t * 2.6) % 360 : (pose === "eclipse_spiral" ? Math.sin(t * 0.06) * 45 : 0);
+      const yaw = ((studio ? avaYaw : Math.sin(t * 0.015) * 20) + spinOffset) * Math.PI / 180;
+      const cy = Math.cos(yaw);
+      const sy = Math.sin(yaw);
+      const back = cy < -0.1;
+      const oc = isLavenderGown ? "#c4b5fd" : (rig.outfitColor || "#2563eb");
+      const ac = rig.accColor || "#facc15";
+      const gc = isLavenderGown ? "#e9d5ff" : (rig.glowColor || "#38bdf8");
+      const pulse = getAudioLevel() * 8 + (typeCombo >= 10 ? Math.min(8, typeCombo * 0.25) : 0);
+
+      const isArmor = [
+        "out_arm_vanguard", "out_arm_aegis", "out_arm_titan",
+        "arm_seraphim_cuirass", "arm_obsidian_dread",
+        "ur_valkyrie_solar", "ur_leviathan_plate", "ur_oni_shogun", "ur_nova_exosuit"
+      ].includes(outId);
+      const isWingedOutfit = [
+        "arm_seraphim_cuirass", "out_prestige_seraph", "out_prestige_valkyrie_gown",
+        "ur_valkyrie_solar", "ur_prism_gown", "ur_monarch_robes", "ur_nova_exosuit"
+      ].includes(outId);
+      const isCustomForgedOutfit = String(outId || "").startsWith("custom_outfit");
+
+      if (highTier || isPrest) {
+        const auraR = (isUltra || isLavenderGown || highTier ? 98 : 78) + Math.sin(t * 0.05) * 6;
+        const aura = ctx.createRadialGradient(0, -4, 6, 0, -4, auraR);
+        aura.addColorStop(0, isLavenderGown ? "rgba(196, 181, 253, 0.34)" : (isUltra ? "rgba(250, 204, 21, 0.28)" : "rgba(56, 189, 248, 0.24)"));
+        aura.addColorStop(0.55, "rgba(192, 132, 252, 0.16)");
+        aura.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, -4, auraR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const sw = frame === "frame1" ? 24 : (frame === "frame3" ? 18 : 21);
+      const ww = frame === "frame3" ? 13 : (frame === "frame1" ? 20 : 16);
+      const hw = frame === "frame3" ? 22 : (frame === "frame1" ? 19 : 20);
+      const br = Math.sin(t * 0.065);
+
+      let fy = br * 2.5;
+      let tilt = Math.sin(t * 0.035) * 0.025;
+      let lf = { x: -13, y: 96, z: Math.sin(t * 0.045) * 4 };
+      let rf = { x: 13, y: 96, z: -Math.sin(t * 0.045) * 4 };
+      let lh = { x: -sw - 6, y: 28 + br * 1.5, z: 5 };
+      let rh = { x: sw + 6, y: 28 - br * 1.5, z: 5 };
+
+      if (pose === "float") {
+        fy = Math.sin(t * 0.055) * 10 - 10;
+        tilt = Math.sin(t * 0.04) * 0.06;
+        lh.y = 8;
+        rh.y = 8;
+      } else if (pose === "combat") {
+        tilt = -0.05;
+        lf.z = 12;
+        rf.z = -12;
+        rh = { x: sw + 10, y: 6, z: 18 };
+      } else if (pose === "wave") {
+        lh = { x: -sw - 16 + Math.sin(t * 0.18) * 6, y: -42, z: 10 };
+      } else if (pose === "dash") {
+        tilt = 0.08;
+        lf.z = 20;
+        rf.z = -20;
+      } else if (pose === "meditate") {
+        fy = -14;
+        lf.y = 58;
+        rf.y = 58;
+        lh = { x: -18, y: 24, z: 18 };
+        rh = { x: 18, y: 24, z: 18 };
+      } else if (pose === "victory") {
+        lh.y = -44;
+        rh.y = -44;
+      } else if (pose === "flourish") {
+        rh = { x: sw + 12 + Math.cos(t * 0.09) * 7, y: -6 + Math.sin(t * 0.09) * 12, z: 16 };
+      } else if (pose === "leap") {
+        fy = -18;
+        lh.y = -24;
+        rh.y = -30;
+      } else if (pose === "pulse") {
+        lh.y = -4;
+        rh.y = -4;
+      } else if (pose === "guard") {
+        lh = { x: -8, y: 4, z: 22 };
+        rh = { x: 12, y: 8, z: 20 };
+      } else if (pose === "overdrive") {
+        fy = Math.sin(t * 0.14) * 6 - 6;
+        tilt = Math.sin(t * 0.12) * 0.08;
+        lh = { x: -sw - 14, y: -12 + Math.cos(t * 0.15) * 8, z: 14 };
+        rh = { x: sw + 14, y: -16 + Math.sin(t * 0.15) * 8, z: 16 };
+      } else if (pose === "waltz") {
+        fy = Math.sin(t * 0.08) * 5;
+        tilt = Math.sin(t * 0.06) * 0.09;
+        lf = { x: -12 + Math.sin(t * 0.06) * 8, y: 94, z: 10 };
+        rf = { x: 14 + Math.sin(t * 0.06) * 8, y: 92, z: -10 };
+        lh = { x: -sw - 12, y: -10, z: 12 };
+        rh = { x: sw + 14, y: -22, z: 14 };
+      } else if (pose === "hover_spin") {
+        fy = Math.sin(t * 0.07) * 9 - 12;
+        lh = { x: -sw - 12, y: -4, z: 10 };
+        rh = { x: sw + 12, y: -4, z: 10 };
+      } else if (pose === "shadow_step") {
+        fy = -5;
+        tilt = 0.11;
+        lf = { x: -18, y: 90, z: 22 };
+        rf = { x: 18, y: 96, z: -22 };
+        lh = { x: -sw - 8, y: 18, z: -12 };
+        rh = { x: sw + 12, y: 2, z: 20 };
+      } else if (pose === "aegis_lock") {
+        fy = 2;
+        lf = { x: -17, y: 96, z: 10 };
+        rf = { x: 17, y: 96, z: 10 };
+        lh = { x: -6, y: 2, z: 24 };
+        rh = { x: 14, y: 4, z: 22 };
+      } else if (pose === "starfall_cast") {
+        fy = Math.sin(t * 0.09) * 6 - 8;
+        lh = { x: -sw - 14, y: -48 + Math.sin(t * 0.12) * 5, z: 14 };
+        rh = { x: sw + 14, y: -48 + Math.cos(t * 0.12) * 5, z: 14 };
+      } else if (pose === "chrono_pendulum") {
+        tilt = Math.sin(t * 0.07) * 0.14;
+        fy = Math.abs(Math.sin(t * 0.07)) * -6;
+        lf.x = -13 + Math.sin(t * 0.07) * 7;
+        rf.x = 13 + Math.sin(t * 0.07) * 7;
+        lh = { x: -sw - 10, y: 20 + Math.sin(t * 0.07) * 14, z: 8 };
+        rh = { x: sw + 10, y: 20 - Math.sin(t * 0.07) * 14, z: 8 };
+      } else if (pose === "vortex_drift") {
+        fy = Math.sin(t * 0.065) * 12 - 12;
+        tilt = Math.cos(t * 0.05) * 0.07;
+        lh = { x: -sw - 14 + Math.cos(t * 0.08) * 6, y: -8 + Math.sin(t * 0.08) * 10, z: 12 };
+        rh = { x: sw + 14 - Math.cos(t * 0.08) * 6, y: -8 - Math.sin(t * 0.08) * 10, z: 12 };
+      } else if (pose === "blade_crescent") {
+        fy = 6;
+        tilt = -0.07;
+        lf.z = 16;
+        rf.z = -14;
+        rh = { x: sw + 14 + Math.cos(t * 0.11) * 12, y: -14 + Math.sin(t * 0.11) * 18, z: 18 };
+        lh = { x: -sw - 8, y: 16, z: -8 };
+      } else if (pose === "phase_flicker") {
+        fy = Math.sin(t * 0.18) * 5 - 4;
+        tilt = Math.sin(t * 0.18) * 0.09;
+        lf.x = -13 + Math.sin(t * 0.18) * 8;
+        rf.x = 13 + Math.sin(t * 0.18) * 8;
+        lh = { x: -sw - 12, y: 12 + Math.sin(t * 0.2) * 10, z: 10 };
+        rh = { x: sw + 12, y: 12 - Math.sin(t * 0.2) * 10, z: 10 };
+      } else if (pose === "titan_quake") {
+        const slam = Math.sin(t * 0.09);
+        fy = 8 + slam * 5;
+        lf = { x: -19, y: 94, z: 12 };
+        rf = { x: 19, y: 94, z: -12 };
+        lh = { x: -12, y: 26 + slam * 12, z: 22 };
+        rh = { x: 12, y: 26 + slam * 12, z: 22 };
+      } else if (pose === "seraph_ascend") {
+        fy = Math.sin(t * 0.06) * 9 - 16;
+        tilt = Math.sin(t * 0.04) * 0.03;
+        lh = { x: -sw - 22, y: -34 + Math.sin(t * 0.08) * 6, z: 8 };
+        rh = { x: sw + 22, y: -34 + Math.sin(t * 0.08) * 6, z: 8 };
+      } else if (pose === "eclipse_spiral") {
+        fy = Math.sin(t * 0.07) * 8 - 8;
+        tilt = Math.sin(t * 0.07) * 0.12;
+        lh = { x: -sw - 14 + Math.cos(t * 0.1) * 10, y: -6 + Math.sin(t * 0.1) * 14, z: 12 };
+        rh = { x: sw + 14 + Math.sin(t * 0.1) * 10, y: -6 + Math.cos(t * 0.1) * 14, z: 12 };
+      } else if (pose === "apex_surge") {
+        fy = Math.sin(t * 0.15) * 4 - 4;
+        tilt = 0.1;
+        lf = { x: -14, y: 92, z: 22 };
+        rf = { x: 14, y: 96, z: -18 };
+        lh = { x: -sw - 12, y: 4 + Math.cos(t * 0.16) * 12, z: 14 };
+        rh = { x: sw + 16, y: -12 + Math.sin(t * 0.16) * 12, z: 20 };
+      } else if (pose === "astral_orbit") {
+        fy = Math.sin(t * 0.055) * 11 - 14;
+        const orbA = t * 0.08;
+        lh = { x: Math.cos(orbA) * 34 - 10, y: Math.sin(orbA) * 24 - 4, z: Math.sin(orbA) * 18 };
+        rh = { x: Math.cos(orbA + Math.PI) * 34 + 10, y: Math.sin(orbA + Math.PI) * 24 - 4, z: Math.sin(orbA + Math.PI) * 18 };
+      } else if (pose === "sovereign_ascension") {
+        fy = Math.sin(t * 0.05) * 8 - 18;
+        tilt = 0;
+        lh = { x: -sw - 20, y: -26 + Math.sin(t * 0.07) * 5, z: 10 };
+        rh = { x: sw + 20, y: -26 + Math.sin(t * 0.07) * 5, z: 10 };
+      }
+
+      ctx.strokeStyle = isLavenderGown ? "#e9d5ff" : (isUltra ? "#facc15" : (highTier ? "#ffffff" : gc));
+      ctx.shadowColor = isLavenderGown ? "#c084fc" : (isUltra ? "#facc15" : (highTier ? "#38bdf8" : gc));
+      ctx.shadowBlur = highTier || isUltra || isLavenderGown ? 22 : 10;
+      ctx.lineWidth = highTier || isPrest ? 2.5 : 1.7;
+      ctx.beginPath();
+      ctx.ellipse(0, 108, 54 + br * 2 + pulse, 14 + pulse * 0.25, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = highTier ? "#f5d0fe" : gc;
+      ctx.lineWidth = highTier ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.ellipse(0, 108, 38 + pulse * 0.5, 9.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let k = 0; k < 8; k++) {
+        const a = yaw + (k * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 46, 108 + Math.sin(a) * 11.5);
+        ctx.lineTo(Math.cos(a) * 54, 108 + Math.sin(a) * 13.5);
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+
+      const holo = slotItem("hologlow");
+      if (holo === "holo_orbital_rings" || (highTier && holo === "none")) {
+        ctx.save();
+        ctx.translate(0, fy - 46);
+        ctx.rotate(t * 0.025);
+        ctx.strokeStyle = gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 38, 11, 0.25, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 28, 16, -0.35, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (holo === "holo_star_nova") {
+        ctx.save();
+        const nv = p3(0, fy - 12, -12, yaw);
+        ctx.translate(nv.x, nv.y);
+        ctx.rotate(t * 0.03);
+        ctx.strokeStyle = gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 2;
+        for (let r = 0; r < 6; r++) {
+          const ang = (r * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * 14, Math.sin(ang) * 14);
+          ctx.lineTo(Math.cos(ang) * 44, Math.sin(ang) * 44);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (holo === "holo_prism_crown") {
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 15;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 6; i++) {
+          const a = t * 0.05 + (i * Math.PI * 2) / 6 + yaw;
+          const sp = p3(Math.cos(a) * 56, fy + Math.sin(i + t * 0.05) * 14, Math.sin(a) * 56, 0);
+          const sz = 7 * sp.sc;
+          ctx.fillStyle = gc;
+          ctx.beginPath();
+          ctx.moveTo(sp.x, sp.y - sz);
+          ctx.lineTo(sp.x + sz * 0.75, sp.y);
+          ctx.lineTo(sp.x, sp.y + sz);
+          ctx.lineTo(sp.x - sz * 0.75, sp.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+      } else if (holo === "holo_twin_arcs") {
+        ctx.strokeStyle = gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 2.4;
+        const fl = Math.sin(t * 0.08) * 8;
+        [-1, 1].forEach((d) => {
+          const r = p3(d * 14, fy - 12, -8, yaw);
+          const tp = p3(d * 68, fy - 54 + fl, -20, yaw);
+          const mid = p3(d * 50, fy - 14 + fl * 0.5, -14, yaw);
+          const lw = p3(d * 54, fy + 20, -16, yaw);
+          ctx.beginPath();
+          ctx.moveTo(r.x, r.y);
+          ctx.quadraticCurveTo(tp.x, tp.y, mid.x, mid.y);
+          ctx.lineTo(lw.x, lw.y);
+          ctx.closePath();
+          ctx.stroke();
+        });
+        ctx.shadowBlur = 0;
+      } else if (holo === "holo_lattice_veil") {
+        ctx.save();
+        ctx.translate(0, fy - 4);
+        ctx.rotate(t * 0.015);
+        ctx.strokeStyle = gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 56 + Math.sin(t * 0.06) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let g = -36; g <= 36; g += 24) {
+          ctx.beginPath();
+          ctx.moveTo(g, -42);
+          ctx.lineTo(g, 42);
+          ctx.moveTo(-42, g);
+          ctx.lineTo(42, g);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (holo === "holo_seraph_halo" || String(holo || "").startsWith("custom_hologlow")) {
+        ctx.save();
+        ctx.translate(0, fy - 48);
+        ctx.rotate(t * 0.035);
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let pt = 0; pt < 8; pt++) {
+          const ang = (pt * Math.PI) / 4;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * 26, Math.sin(ang) * 26);
+          ctx.lineTo(Math.cos(ang) * 36, Math.sin(ang) * 36);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(0, fy);
+      ctx.rotate(tilt);
+
+      if (isWingedOutfit) {
+        const wingBeat = Math.sin(t * 0.085) * 9;
+        ctx.strokeStyle = isUltra ? "#facc15" : "#f3e8ff";
+        ctx.fillStyle = "rgba(196, 181, 253, 0.22)";
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 2.2;
+        [-1, 1].forEach((dir) => {
+          const wRoot = p3(dir * 12, -16, -8, yaw);
+          const wTop = p3(dir * 72, -56 + wingBeat, -22, yaw);
+          const wMid = p3(dir * 58, -14 + wingBeat * 0.6, -16, yaw);
+          const wLow = p3(dir * 46, 26, -14, yaw);
+          ctx.beginPath();
+          ctx.moveTo(wRoot.x, wRoot.y);
+          ctx.quadraticCurveTo(wTop.x, wTop.y, wMid.x, wMid.y);
+          ctx.lineTo(wLow.x, wLow.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.shadowBlur = 0;
+      }
+
+      if (outId === "ur_chronos_regalia") {
+        ctx.save();
+        const wh = p3(0, -14, -14, yaw);
+        ctx.translate(wh.x, wh.y);
+        ctx.rotate(t * 0.025);
+        ctx.strokeStyle = "#facc15";
+        ctx.shadowColor = "#facc15";
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 38 * wh.sc, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let sp = 0; sp < 8; sp++) {
+          const ang = (sp * Math.PI) / 4;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * 14 * wh.sc, Math.sin(ang) * 14 * wh.sc);
+          ctx.lineTo(Math.cos(ang) * 38 * wh.sc, Math.sin(ang) * 38 * wh.sc);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (outId === "ur_cyber_kitsune") {
+        [-1, 1].forEach((side) => {
+          for (let tl = 0; tl < 3; tl++) {
+            const wave = Math.sin(t * 0.09 + tl + side) * 8;
+            const root = p3(side * 8, 22, -10, yaw);
+            const ctrl = p3(side * (34 + tl * 10), 6 + wave, -18, yaw);
+            const tip = p3(side * (48 + tl * 12), -24 + wave, -24, yaw);
+            ctx.strokeStyle = tl % 2 === 0 ? gc : "#ffffff";
+            ctx.shadowColor = gc;
+            ctx.shadowBlur = 14;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(root.x, root.y);
+            ctx.quadraticCurveTo(ctrl.x, ctrl.y, tip.x, tip.y);
+            ctx.stroke();
+          }
+        });
+        ctx.shadowBlur = 0;
+      } else if (outId === "ur_nova_exosuit") {
+        [-1, 1].forEach((d) => {
+          const jetTop = p3(d * 18, -32, -12, yaw);
+          const jetOut = p3(d * 34, -46 + Math.sin(t * 0.12) * 3, -16, yaw);
+          const jetBot = p3(d * 16, -8, -10, yaw);
+          ctx.fillStyle = shade(oc, 0.6);
+          ctx.strokeStyle = gc;
+          ctx.shadowColor = gc;
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(jetTop.x, jetTop.y);
+          ctx.lineTo(jetOut.x, jetOut.y);
+          ctx.lineTo(jetBot.x, jetBot.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.shadowBlur = 0;
+      } else if (outId === "ur_void_shroud") {
+        const vr = p3(0, -6, -10, yaw);
+        ctx.strokeStyle = "#c084fc";
+        ctx.shadowColor = "#c084fc";
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(vr.x, vr.y, 48 * vr.sc, 20 * vr.sc, Math.sin(t * 0.03) * 0.25, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      if (!back && [
+        "out_prestige_lavender_gown", "out_prestige_mantle", "out_prestige_empress",
+        "ur_void_shroud", "ur_leviathan_plate", "ur_phantom_trench", "ur_monarch_robes"
+      ].includes(outId)) {
+        const cw = Math.sin(t * 0.085) * 8;
+        const extY = ["out_prestige_lavender_gown", "out_prestige_empress", "ur_monarch_robes"].includes(outId) ? 108 : 94;
+        const extX = isLavenderGown ? 32 : (["ur_void_shroud", "ur_monarch_robes"].includes(outId) ? 26 : 18);
+        const c1 = p3(-sw - 2, -22, -7, yaw);
+        const c2 = p3(sw + 2, -22, -7, yaw);
+        const c3 = p3(hw + extX, extY + cw, -24, yaw);
+        const c4 = p3(-hw - extX, extY - cw, -24, yaw);
+        ctx.fillStyle = isLavenderGown ? "rgba(196, 181, 253, 0.45)" : (outId === "ur_void_shroud" ? "rgba(18, 12, 34, 0.92)" : shade(oc, 0.72));
+        ctx.strokeStyle = isLavenderGown ? "#f3e8ff" : (isUltra ? "#ffffff" : gc);
+        ctx.shadowColor = isLavenderGown ? "#c084fc" : gc;
+        ctx.shadowBlur = isLavenderGown || isUltra ? 18 : 6;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(c1.x, c1.y);
+        ctx.lineTo(c2.x, c2.y);
+        ctx.quadraticCurveTo(0, extY + 14 + cw, c3.x, c3.y);
+        ctx.lineTo(c4.x, c4.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      const hasOut = !!(outId && outId !== "none");
+      const skirtStyle = [
+        "out_fem_skirt", "out_fem_slip", "out_prestige_lavender_gown",
+        "out_prestige_ballgown", "out_prestige_empress", "out_prestige_valkyrie_gown",
+        "ur_prism_gown", "ur_cyber_kitsune"
+      ].includes(outId);
+      const isCargo = outId === "out_y2k_track";
+      const isTrouser = ["out_lux_suit", "tai_aristocrat_coat", "tai_corset_ensemble", "ur_chronos_regalia", "ur_phantom_trench"].includes(outId);
+      const pCol = !hasOut
+        ? "#1e293b"
+        : (isTrouser ? shade(oc, 0.85) : (!skirtStyle ? shade(oc, 0.65) : "#cbd5e1"));
+
+      [
+        { h: p3(-10, 34, 0, yaw), f: p3(lf.x, lf.y, lf.z, yaw) },
+        { h: p3(10, 34, 0, yaw), f: p3(rf.x, rf.y, rf.z, yaw) }
+      ].sort((a, b) => b.f.z - a.f.z).forEach((l) => {
+        const legW = isArmor ? 14 : (isCargo ? 13.5 : (isTrouser ? 10.5 : 11));
+        ctx.strokeStyle = "#090a0f";
+        ctx.lineWidth = legW * l.f.sc;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(l.h.x, l.h.y);
+        ctx.lineTo(l.f.x, l.f.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = pCol;
+        ctx.lineWidth = (legW - 3.2) * l.f.sc;
+        ctx.beginPath();
+        ctx.moveTo(l.h.x, l.h.y);
+        ctx.lineTo(l.f.x, l.f.y);
+        ctx.stroke();
+
+        if (isArmor) {
+          const midX = (l.h.x + l.f.x) * 0.5;
+          const midY = (l.h.y + l.f.y) * 0.5;
+          ctx.fillStyle = shade(oc, 0.52);
+          ctx.strokeStyle = isUltra ? "#ffffff" : gc;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(midX - 6.5 * l.f.sc, midY - 6 * l.f.sc, 13 * l.f.sc, 24 * l.f.sc, 3);
+          ctx.fill();
+          ctx.stroke();
+        } else if (isCargo) {
+          const midX = (l.h.x + l.f.x) * 0.5;
+          const midY = (l.h.y + l.f.y) * 0.5;
+          ctx.fillStyle = shade(oc, 0.78);
+          ctx.strokeStyle = ac;
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(midX - 7 * l.f.sc, midY - 4 * l.f.sc, 14 * l.f.sc, 8 * l.f.sc);
+          ctx.strokeRect(midX - 7 * l.f.sc, midY - 4 * l.f.sc, 14 * l.f.sc, 8 * l.f.sc);
+        }
+
+        ctx.fillStyle = hasOut ? ac : "#475569";
+        ctx.fillRect(l.f.x - 6.5 * l.f.sc, l.f.y - 5 * l.f.sc, 13 * l.f.sc, 9.5 * l.f.sc);
+      });
+
+      const shL = p3(-sw, -24, 0, yaw);
+      const shR = p3(sw, -24, 0, yaw);
+      const waL = p3(-ww, 8, 0, yaw);
+      const waR = p3(ww, 8, 0, yaw);
+      const hiL = p3(-hw, 34, 0, yaw);
+      const hiR = p3(hw, 34, 0, yaw);
+
+      if (!hasOut) {
+        ctx.fillStyle = "#161b26";
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.65)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(shL.x, shL.y);
+        ctx.lineTo(shR.x, shR.y);
+        ctx.lineTo(waR.x, waR.y);
+        ctx.lineTo(hiR.x, hiR.y);
+        ctx.lineTo(hiL.x, hiL.y);
+        ctx.lineTo(waL.x, waL.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        if (!back) {
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+          ctx.lineWidth = 1.4;
+          const colL = p3(-7, -23, 6, yaw);
+          const colR = p3(7, -23, 6, yaw);
+          const core = p3(0, -6, 7, yaw);
+          ctx.beginPath();
+          ctx.moveTo(colL.x, colL.y);
+          ctx.lineTo(core.x, core.y);
+          ctx.lineTo(colR.x, colR.y);
+          ctx.moveTo(waL.x, waL.y);
+          ctx.lineTo(waR.x, waR.y);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = isLavenderGown ? "#c4b5fd" : shade(oc, 0.88 + Math.abs(cy) * 0.2);
+        ctx.strokeStyle = isLavenderGown ? "#f3e8ff" : (isUltra ? "#ffffff" : gc);
+        ctx.shadowColor = isLavenderGown ? "#c084fc" : gc;
+        ctx.shadowBlur = highTier || isUltra || isLavenderGown ? 20 : (isPrest || isArmor ? 12 : 5);
+        ctx.lineWidth = highTier || isPrest || isArmor ? 2.2 : 1.6;
+
+        if (outId === "out_y2k_hoodie") {
+          const hShL = p3(-sw - 4, -25, 0, yaw);
+          const hShR = p3(sw + 4, -25, 0, yaw);
+          const hWaL = p3(-ww - 5, 14, 0, yaw);
+          const hWaR = p3(ww + 5, 14, 0, yaw);
+          ctx.beginPath();
+          ctx.moveTo(hShL.x, hShL.y);
+          ctx.lineTo(hShR.x, hShR.y);
+          ctx.lineTo(hWaR.x, hWaR.y);
+          ctx.lineTo(hWaL.x, hWaL.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          if (!back) {
+            ctx.strokeStyle = ac;
+            ctx.lineWidth = 2;
+            const kL = p3(-ww * 0.7, 2, 7, yaw);
+            const kR = p3(ww * 0.7, 2, 7, yaw);
+            ctx.strokeRect(kL.x, kL.y, kR.x - kL.x, 10);
+          }
+        } else if (isArmor) {
+          const armScale = ["out_arm_titan", "arm_obsidian_dread", "ur_leviathan_plate", "ur_nova_exosuit"].includes(outId) ? 7 : 4;
+          const aShL = p3(-sw - armScale, -26, 0, yaw);
+          const aShR = p3(sw + armScale, -26, 0, yaw);
+          ctx.fillStyle = shade(oc, 0.55);
+          ctx.beginPath();
+          ctx.moveTo(aShL.x, aShL.y);
+          ctx.lineTo(aShR.x, aShR.y);
+          ctx.lineTo(waR.x, waR.y);
+          ctx.lineTo(hiR.x, hiR.y);
+          ctx.lineTo(hiL.x, hiL.y);
+          ctx.lineTo(waL.x, waL.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          const gL = p3(-14, -29, 4, yaw);
+          const gR = p3(14, -29, 4, yaw);
+          const gBL = p3(-16, -21, 6, yaw);
+          const gBR = p3(16, -21, 6, yaw);
+          ctx.fillStyle = shade(oc, 0.78);
+          ctx.beginPath();
+          ctx.moveTo(gL.x, gL.y);
+          ctx.lineTo(gR.x, gR.y);
+          ctx.lineTo(gBR.x, gBR.y);
+          ctx.lineTo(gBL.x, gBL.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          const padOut = ["out_arm_titan", "arm_obsidian_dread", "ur_oni_shogun", "ur_leviathan_plate"].includes(outId) ? 14 : 10;
+          const padUp = ["ur_valkyrie_solar", "arm_seraphim_cuirass", "ur_oni_shogun", "ur_leviathan_plate"].includes(outId) ? 11 : 7;
+          [-1, 1].forEach((dir) => {
+            const pRoot = p3(dir * (sw - 2), -25, 2, yaw);
+            const pPeak = p3(dir * (sw + padOut), -26 - padUp, 3, yaw);
+            const pOuter = p3(dir * (sw + padOut + 5), -9, 0, yaw);
+            const pLower = p3(dir * (sw + 1), -3, 2, yaw);
+            ctx.fillStyle = outId === "ur_valkyrie_solar" ? "#f8fafc" : shade(oc, 0.95);
+            ctx.strokeStyle = outId === "ur_valkyrie_solar" ? "#facc15" : (isUltra ? "#ffffff" : gc);
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(pRoot.x, pRoot.y);
+            ctx.lineTo(pPeak.x, pPeak.y);
+            ctx.lineTo(pOuter.x, pOuter.y);
+            ctx.lineTo(pLower.x, pLower.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            const pMid1 = p3(dir * (sw + 2), -14, 3, yaw);
+            const pMid2 = p3(dir * (sw + padOut + 2), -13, 2, yaw);
+            ctx.beginPath();
+            ctx.moveTo(pMid1.x, pMid1.y);
+            ctx.lineTo(pMid2.x, pMid2.y);
+            ctx.stroke();
+          });
+
+          [-1, 1].forEach((dir) => {
+            const tTopIn = p3(dir * (ww - 1), 12, 4, yaw);
+            const tTopOut = p3(dir * (hw + 4), 14, 2, yaw);
+            const tBotOut = p3(dir * (hw + 9), 42, 2, yaw);
+            const tBotIn = p3(dir * (hw - 2), 38, 4, yaw);
+            ctx.fillStyle = shade(oc, 0.72);
+            ctx.beginPath();
+            ctx.moveTo(tTopIn.x, tTopIn.y);
+            ctx.lineTo(tTopOut.x, tTopOut.y);
+            ctx.lineTo(tBotOut.x, tBotOut.y);
+            ctx.lineTo(tBotIn.x, tBotIn.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          if (!back) {
+            const cTL = p3(-sw * 0.78, -20, 8, yaw);
+            const cTR = p3(sw * 0.78, -20, 8, yaw);
+            const cBR = p3(ww * 0.72, 6, 8, yaw);
+            const cBL = p3(-ww * 0.72, 6, 8, yaw);
+            ctx.fillStyle = shade(oc, 1.08);
+            ctx.strokeStyle = ac;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cTL.x, cTL.y);
+            ctx.lineTo(cTR.x, cTR.y);
+            ctx.lineTo(cBR.x, cBR.y);
+            ctx.lineTo(cBL.x, cBL.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            const core = p3(0, -8, 10, yaw);
+            ctx.fillStyle = isUltra ? "#facc15" : gc;
+            ctx.shadowColor = isUltra ? "#facc15" : gc;
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.moveTo(core.x, core.y - 6 * core.sc);
+            ctx.lineTo(core.x + 5 * core.sc, core.y);
+            ctx.lineTo(core.x, core.y + 6 * core.sc);
+            ctx.lineTo(core.x - 5 * core.sc, core.y);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(shL.x, shL.y);
+          ctx.lineTo(shR.x, shR.y);
+          ctx.lineTo(waR.x, waR.y);
+          ctx.lineTo(hiR.x, hiR.y);
+          ctx.lineTo(hiL.x, hiL.y);
+          ctx.lineTo(waL.x, waL.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          if (String(outId || "").startsWith("str_") && !back) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.8;
+            const dTop = p3(0, -20, 8, yaw);
+            const dMidR = p3(9, -6, 8, yaw);
+            const dBot = p3(0, 6, 8, yaw);
+            const dMidL = p3(-9, -6, 8, yaw);
+            ctx.beginPath();
+            ctx.moveTo(dTop.x, dTop.y);
+            ctx.lineTo(dMidR.x, dMidR.y);
+            ctx.lineTo(dBot.x, dBot.y);
+            ctx.lineTo(dMidL.x, dMidL.y);
+            ctx.closePath();
+            ctx.stroke();
+          } else if (isCustomForgedOutfit && !back) {
+            ctx.strokeStyle = "#facc15";
+            ctx.lineWidth = 2;
+            const cTop = p3(0, -18, 9, yaw);
+            const cBot = p3(0, 8, 9, yaw);
+            ctx.beginPath();
+            ctx.moveTo(cTop.x, cTop.y);
+            ctx.lineTo(cBot.x, cBot.y);
+            ctx.stroke();
+          }
+          ctx.shadowBlur = 0;
+
+          if (!back) {
+            ctx.strokeStyle = isLavenderGown ? "#f3e8ff" : ac;
+            ctx.lineWidth = 2.2;
+            if (["out_lux_suit", "tai_aristocrat_coat", "ur_chronos_regalia", "ur_phantom_trench"].includes(outId)) {
+              const lapL = p3(-5, -23, 7, yaw);
+              const lapR = p3(5, -23, 7, yaw);
+              const vTip = p3(0, 8, 7, yaw);
+              ctx.beginPath();
+              ctx.moveTo(lapL.x, lapL.y);
+              ctx.lineTo(vTip.x, vTip.y);
+              ctx.lineTo(lapR.x, lapR.y);
+              ctx.stroke();
+            } else if (outId === "ur_cyber_kitsune") {
+              const k1 = p3(-sw * 0.7, -23, 7, yaw);
+              const k2 = p3(ww * 0.8, 8, 7, yaw);
+              const k3 = p3(sw * 0.7, -23, 7, yaw);
+              const k4 = p3(-ww * 0.8, 8, 7, yaw);
+              ctx.beginPath();
+              ctx.moveTo(k1.x, k1.y);
+              ctx.lineTo(k2.x, k2.y);
+              ctx.moveTo(k3.x, k3.y);
+              ctx.lineTo(k4.x, k4.y);
+              ctx.stroke();
+            } else {
+              ctx.beginPath();
+              ctx.moveTo(waL.x, waL.y);
+              ctx.lineTo(waR.x, waR.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        if (isLavenderGown) {
+          const flw = Math.sin(t * 0.08) * 7;
+          const g1 = p3(-ww - 1, 8, 0, yaw);
+          const g2 = p3(ww + 1, 8, 0, yaw);
+          const g3 = p3(hw + 36 + flw, 102, 6, yaw);
+          const g4 = p3(-hw - 36 - flw, 102, 6, yaw);
+          ctx.fillStyle = "rgba(216, 180, 254, 0.88)";
+          ctx.strokeStyle = "#f3e8ff";
+          ctx.shadowColor = "#c084fc";
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(g1.x, g1.y);
+          ctx.lineTo(g2.x, g2.y);
+          ctx.bezierCurveTo(hw + 22, 54, hw + 38 + flw, 82, g3.x, g3.y);
+          ctx.lineTo(g4.x, g4.y);
+          ctx.bezierCurveTo(-hw - 38 - flw, 82, -hw - 22, 54, g1.x, g1.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        } else if (outId === "out_fem_skirt") {
+          const s1 = p3(-ww - 1, 12, 0, yaw);
+          const s2 = p3(ww + 1, 12, 0, yaw);
+          const s3 = p3(hw + 12, 46, 0, yaw);
+          const s4 = p3(-hw - 12, 46, 0, yaw);
+          ctx.fillStyle = shade(oc, 0.96);
+          ctx.strokeStyle = ac;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(s1.x, s1.y);
+          ctx.lineTo(s2.x, s2.y);
+          ctx.lineTo(s3.x, s3.y);
+          ctx.lineTo(s4.x, s4.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (outId === "out_fem_slip") {
+          const sl1 = p3(-ww, 10, 0, yaw);
+          const sl2 = p3(ww, 10, 0, yaw);
+          const sl3 = p3(hw + 5, 54, 0, yaw);
+          const sl4 = p3(-hw - 5, 54, 0, yaw);
+          ctx.fillStyle = shade(oc, 1.05);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(sl1.x, sl1.y);
+          ctx.lineTo(sl2.x, sl2.y);
+          ctx.lineTo(sl3.x, sl3.y);
+          ctx.lineTo(sl4.x, sl4.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (outId === "ur_phantom_trench") {
+          [-1, 1].forEach((dir) => {
+            const cTop = p3(dir * ww, 10, 3, yaw);
+            const cBotOut = p3(dir * (hw + 14), 84, 2, yaw);
+            const cBotIn = p3(dir * 3, 82, 4, yaw);
+            ctx.fillStyle = shade(oc, 0.85);
+            ctx.strokeStyle = gc;
+            ctx.lineWidth = 1.9;
+            ctx.beginPath();
+            ctx.moveTo(cTop.x, cTop.y);
+            ctx.lineTo(cBotOut.x, cBotOut.y);
+            ctx.lineTo(cBotIn.x, cBotIn.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else if ([
+          "out_prestige_ballgown", "out_prestige_empress", "out_prestige_seraph",
+          "out_prestige_valkyrie_gown", "ur_prism_gown", "ur_cyber_kitsune", "ur_monarch_robes"
+        ].includes(outId)) {
+          const rp = Math.sin(t * 0.08) * 5;
+          const flare = ["out_prestige_ballgown", "out_prestige_valkyrie_gown", "ur_prism_gown"].includes(outId) ? 30 : 22;
+          const g1 = p3(-ww - 1, 10, 0, yaw);
+          const g2 = p3(ww + 1, 10, 0, yaw);
+          const g3 = p3(hw + flare, 96 - rp, 5, yaw);
+          const g4 = p3(-hw - flare, 96 + rp, 5, yaw);
+          ctx.fillStyle = shade(oc, 0.96);
+          ctx.strokeStyle = isUltra || highTier ? "#ffffff" : gc;
+          ctx.shadowColor = gc;
+          ctx.shadowBlur = isUltra || highTier ? 16 : 8;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(g1.x, g1.y);
+          ctx.lineTo(g2.x, g2.y);
+          ctx.lineTo(g3.x, g3.y);
+          ctx.lineTo(g4.x, g4.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      const bag = slotItem("bag");
+      if (bag === "bag_aether_satchel") {
+        const bh = p3(-hw - 8, 34, -4, yaw);
+        ctx.fillStyle = ac;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.roundRect(bh.x - 10, bh.y - 6, 20, 12, 5);
+        ctx.fill();
+        ctx.stroke();
+      } else if (bag === "bag_cyber_duffel") {
+        const df = p3(-hw - 10, 26, -6, yaw);
+        ctx.fillStyle = shade(oc, 0.72);
+        ctx.strokeStyle = gc;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(df.x - 12, df.y - 8, 24, 16, 4);
+        ctx.fill();
+        ctx.stroke();
+      } else if (bag === "bag_prism_quiver") {
+        const qv = p3(0, 6, -15, yaw);
+        ctx.fillStyle = shade(oc, 0.65);
+        ctx.strokeStyle = gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(qv.x - 8, qv.y - 18);
+        ctx.lineTo(qv.x + 8, qv.y - 18);
+        ctx.lineTo(qv.x + 5, qv.y + 18);
+        ctx.lineTo(qv.x - 5, qv.y + 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else if (bag === "bag_chronos_case") {
+        const cc = p3(0, 6, -15, yaw);
+        ctx.fillStyle = shade(oc, 0.6);
+        ctx.strokeStyle = "#facc15";
+        ctx.shadowColor = "#facc15";
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(cc.x - 12, cc.y - 14, 24, 28, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cc.x, cc.y, 7, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else if (bag === "bag_star_courier") {
+        const sck = p3(-hw - 10, 32, -5, yaw);
+        ctx.fillStyle = shade(oc, 0.85);
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(sck.x, sck.y - 9);
+        ctx.lineTo(sck.x + 11, sck.y);
+        ctx.lineTo(sck.x, sck.y + 9);
+        ctx.lineTo(sck.x - 11, sck.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else if (bag === "bag_void_tote" || String(bag || "").startsWith("custom_bag")) {
+        const vt = p3(0, 5, -15, yaw);
+        ctx.fillStyle = "#0b0c14";
+        ctx.strokeStyle = "#c084fc";
+        ctx.shadowColor = "#c084fc";
+        ctx.shadowBlur = 15;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(vt.x - 13, vt.y - 14, 26, 28, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(vt.x, vt.y, 6 + Math.sin(t * 0.08) * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      const lhp = p3(lh.x, lh.y, lh.z, yaw);
+      const rhp = p3(rh.x, rh.y, rh.z, yaw);
+      const armCol = hasOut ? oc : "#1e293b";
+
+      [
+        { s: shL, h: lhp },
+        { s: shR, h: rhp }
+      ].forEach((arm) => {
+        ctx.strokeStyle = "#090a0f";
+        ctx.lineWidth = (isArmor ? 13 : 11) * arm.h.sc;
+        ctx.beginPath();
+        ctx.moveTo(arm.s.x, arm.s.y + 3);
+        ctx.lineTo(arm.h.x, arm.h.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = armCol;
+        ctx.lineWidth = (isArmor ? 10 : 8.5) * arm.h.sc;
+        ctx.beginPath();
+        ctx.moveTo(arm.s.x, arm.s.y + 3);
+        ctx.lineTo(arm.h.x, arm.h.y);
+        ctx.stroke();
+
+        if (isArmor) {
+          ctx.fillStyle = shade(oc, 0.55);
+          ctx.strokeStyle = isUltra ? "#ffffff" : gc;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(arm.h.x, arm.h.y, 7 * arm.h.sc, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      });
+
+      const wpn = slotItem("weapon");
+      if (wpn === "wpn_celestial_halberd") {
+        ctx.save();
+        ctx.translate(rhp.x, rhp.y);
+        ctx.rotate(-0.48 + sy * 0.35);
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 3 * rhp.sc;
+        ctx.beginPath();
+        ctx.moveTo(0, 22 * rhp.sc);
+        ctx.lineTo(0, -82 * rhp.sc);
+        ctx.stroke();
+        ctx.fillStyle = gc;
+        ctx.beginPath();
+        ctx.moveTo(0, -94 * rhp.sc);
+        ctx.lineTo(14 * rhp.sc, -74 * rhp.sc);
+        ctx.lineTo(0, -64 * rhp.sc);
+        ctx.lineTo(-10 * rhp.sc, -72 * rhp.sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (wpn === "wpn_obsidian_reaver") {
+        ctx.save();
+        ctx.translate(rhp.x, rhp.y);
+        ctx.rotate(-0.42 + sy * 0.35);
+        ctx.fillStyle = "#11131a";
+        ctx.strokeStyle = "#c084fc";
+        ctx.shadowColor = "#c084fc";
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 2.4 * rhp.sc;
+        ctx.beginPath();
+        ctx.moveTo(0, -4 * rhp.sc);
+        ctx.lineTo(14 * rhp.sc, -28 * rhp.sc);
+        ctx.lineTo(9 * rhp.sc, -86 * rhp.sc);
+        ctx.lineTo(-4 * rhp.sc, -74 * rhp.sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (wpn === "wpn_aether_glaive") {
+        ctx.save();
+        ctx.translate(rhp.x, rhp.y);
+        ctx.rotate(-0.46 + sy * 0.35);
+        ctx.strokeStyle = gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 15;
+        ctx.lineWidth = 3 * rhp.sc;
+        ctx.beginPath();
+        ctx.moveTo(0, 20 * rhp.sc);
+        ctx.lineTo(0, -84 * rhp.sc);
+        ctx.stroke();
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(0, -96 * rhp.sc);
+        ctx.lineTo(11 * rhp.sc, -74 * rhp.sc);
+        ctx.lineTo(0, -62 * rhp.sc);
+        ctx.lineTo(-11 * rhp.sc, -74 * rhp.sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (wpn === "wpn_valkyrie_lance") {
+        ctx.save();
+        ctx.translate(rhp.x, rhp.y);
+        ctx.rotate(-0.44 + sy * 0.35);
+        ctx.strokeStyle = "#facc15";
+        ctx.shadowColor = "#facc15";
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 3 * rhp.sc;
+        ctx.beginPath();
+        ctx.moveTo(0, 24 * rhp.sc);
+        ctx.lineTo(0, -86 * rhp.sc);
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(0, -100 * rhp.sc);
+        ctx.lineTo(15 * rhp.sc, -78 * rhp.sc);
+        ctx.lineTo(0, -68 * rhp.sc);
+        ctx.lineTo(-15 * rhp.sc, -78 * rhp.sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (wpn === "wpn_nebula_blade") {
+        ctx.save();
+        ctx.translate(rhp.x, rhp.y);
+        ctx.rotate(-0.4 + sy * 0.35);
+        ctx.fillStyle = "#38bdf8";
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 2.4 * rhp.sc;
+        ctx.beginPath();
+        ctx.moveTo(-7 * rhp.sc, -4 * rhp.sc);
+        ctx.lineTo(7 * rhp.sc, -4 * rhp.sc);
+        ctx.lineTo(5 * rhp.sc, -82 * rhp.sc);
+        ctx.lineTo(0, -94 * rhp.sc);
+        ctx.lineTo(-5 * rhp.sc, -82 * rhp.sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (wpn === "wpn_sovereign_greatsword" || String(wpn || "").startsWith("custom_weapon")) {
+        ctx.save();
+        ctx.translate(rhp.x, rhp.y);
+        ctx.rotate(-0.4 + sy * 0.35);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.strokeStyle = gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 2.6 * rhp.sc;
+        ctx.beginPath();
+        ctx.moveTo(-12 * rhp.sc, -6 * rhp.sc);
+        ctx.lineTo(12 * rhp.sc, -6 * rhp.sc);
+        ctx.lineTo(12 * rhp.sc, -2 * rhp.sc);
+        ctx.lineTo(5 * rhp.sc, -2 * rhp.sc);
+        ctx.lineTo(4 * rhp.sc, -88 * rhp.sc);
+        ctx.lineTo(0, -98 * rhp.sc);
+        ctx.lineTo(-4 * rhp.sc, -88 * rhp.sc);
+        ctx.lineTo(-5 * rhp.sc, -2 * rhp.sc);
+        ctx.lineTo(-12 * rhp.sc, -2 * rhp.sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const hp = p3(0, -44, 0, yaw);
+      ctx.fillStyle = "#181822";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.4;
+
+      if (hair === "pixie") {
+        const pc = p3(0, -50, -1, yaw);
+        ctx.beginPath();
+        ctx.ellipse(pc.x, pc.y, 16 * pc.sc, 10 * pc.sc, -0.08, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "taper") {
+        const tc = p3(0, -51, 0, yaw);
+        ctx.beginPath();
+        ctx.ellipse(tc.x, tc.y, 15.5 * tc.sc, 9.5 * tc.sc, 0, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "undercut") {
+        const uc = p3(3, -51, 1, yaw);
+        ctx.beginPath();
+        ctx.ellipse(uc.x, uc.y, 15 * uc.sc, 9 * uc.sc, 0.18, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "mohawk") {
+        for (let z = -10; z <= 8; z += 4) {
+          const mp = p3(0, -58, z, yaw);
+          ctx.beginPath();
+          ctx.arc(mp.x, mp.y, 4.5 * mp.sc, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      } else if (hair === "spiky") {
+        [-10, -3, 4, 10].forEach((sx) => {
+          const sp = p3(sx, -56, 0, yaw);
+          ctx.beginPath();
+          ctx.moveTo(sp.x - 4, sp.y + 5);
+          ctx.lineTo(sp.x, sp.y - 5);
+          ctx.lineTo(sp.x + 4, sp.y + 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+      } else if (hair === "curtain") {
+        [-11, 11].forEach((sx) => {
+          const cp = p3(sx, -43, 9, yaw);
+          ctx.beginPath();
+          ctx.ellipse(cp.x, cp.y, 5 * cp.sc, 12 * cp.sc, sx < 0 ? 0.2 : -0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      } else if (hair === "bob") {
+        ctx.beginPath();
+        ctx.roundRect(hp.x - 17, hp.y - 18, 34, 24, [12, 12, 5, 5]);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "lob") {
+        ctx.beginPath();
+        ctx.roundRect(hp.x - 18, hp.y - 18, 36, 32, [12, 12, 8, 8]);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "wolf") {
+        ctx.beginPath();
+        ctx.roundRect(hp.x - 19, hp.y - 19, 38, 34, [14, 14, 4, 4]);
+        ctx.fill();
+        ctx.stroke();
+        [-14, 14].forEach((sx) => {
+          const wp = p3(sx, -32, 5, yaw);
+          ctx.beginPath();
+          ctx.moveTo(wp.x, wp.y);
+          ctx.lineTo(wp.x + (sx < 0 ? -4 : 4), wp.y + 12);
+          ctx.stroke();
+        });
+      } else if (hair === "hime") {
+        const hb = p3(0, -26, -5, yaw);
+        ctx.beginPath();
+        ctx.roundRect(hb.x - 19, hb.y - 24, 38, 46, 8);
+        ctx.fill();
+        ctx.stroke();
+        [-13, 13].forEach((sx) => {
+          const sp = p3(sx, -38, 7, yaw);
+          ctx.fillRect(sp.x - 3, sp.y - 8, 6, 18);
+        });
+      } else if (hair === "sweep") {
+        const swp = p3(3, -51, 4, yaw);
+        ctx.beginPath();
+        ctx.ellipse(swp.x, swp.y, 17 * swp.sc, 8 * swp.sc, 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "waves") {
+        const hb = p3(0, -24, -6, yaw);
+        ctx.beginPath();
+        ctx.roundRect(hb.x - 20, hb.y - 26, 40, 54, 12);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "straight") {
+        const hs = p3(0, -22, -6, yaw);
+        ctx.beginPath();
+        ctx.roundRect(hs.x - 19, hs.y - 26, 38, 60, 4);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "locs") {
+        [-14, -7, 0, 7, 14].forEach((sx) => {
+          const lp = p3(sx, -26, -6, yaw);
+          ctx.beginPath();
+          ctx.roundRect(lp.x - 2.5, lp.y - 22, 5, 52, 3);
+          ctx.fill();
+          ctx.stroke();
+        });
+      } else if (hair === "fro") {
+        const fp = p3(0, -49, -2, yaw);
+        ctx.beginPath();
+        ctx.arc(fp.x, fp.y, 21 * fp.sc, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "ponytail") {
+        const pt = p3(0, -46, -15, yaw);
+        ctx.beginPath();
+        ctx.ellipse(pt.x, pt.y, 7, 20, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "lowpony") {
+        const lp = p3(0, -28, -13, yaw);
+        ctx.beginPath();
+        ctx.ellipse(lp.x, lp.y, 6, 18, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "topknot") {
+        const tk = p3(0, -61, -2, yaw);
+        const hb = p3(0, -28, -6, yaw);
+        ctx.beginPath();
+        ctx.roundRect(hb.x - 18, hb.y - 20, 36, 42, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(tk.x, tk.y, 6.5 * tk.sc, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "buns") {
+        const b1 = p3(-14, -57, 0, yaw);
+        const b2 = p3(14, -57, 0, yaw);
+        ctx.beginPath();
+        ctx.arc(b1.x, b1.y, 7, 0, Math.PI * 2);
+        ctx.arc(b2.x, b2.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "puffs") {
+        const p1 = p3(-16, -56, 0, yaw);
+        const p2 = p3(16, -56, 0, yaw);
+        ctx.beginPath();
+        ctx.arc(p1.x, p1.y, 9.5, 0, Math.PI * 2);
+        ctx.arc(p2.x, p2.y, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (hair === "braids") {
+        [-14, 14].forEach((sx) => {
+          const bp = p3(sx, -28, 4, yaw);
+          ctx.beginPath();
+          ctx.roundRect(bp.x - 3, bp.y - 14, 6, 38, 3);
+          ctx.fill();
+          ctx.stroke();
+        });
+      } else if (hair === "messybun") {
+        const mb = p3(0, -60, -4, yaw);
+        ctx.beginPath();
+        ctx.ellipse(mb.x, mb.y, 9 * mb.sc, 7 * mb.sc, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#0b0c12";
+      ctx.strokeStyle = "#ffffff";
+      ctx.shadowColor = highTier ? "#38bdf8" : "transparent";
+      ctx.shadowBlur = highTier ? 12 : 0;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(hp.x, hp.y, 14.5 * hp.sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      const hg = slotItem("headgear");
+      if (!back) {
+        const vp = p3(0, -45, 13, yaw);
+        if (hg === "head_shades") {
+          ctx.fillStyle = ac;
+          ctx.fillRect(vp.x - 10 * Math.max(0.35, cy), vp.y - 3, 20 * Math.max(0.35, cy), 5.5);
+        } else if (hg === "head_none") {
+          ctx.fillStyle = gc;
+          ctx.fillRect(vp.x - 8 * Math.max(0.35, cy), vp.y - 2, 16 * Math.max(0.35, cy), 3.5);
+        } else if (hg === "head_astral_visor") {
+          ctx.fillStyle = gc;
+          ctx.shadowColor = gc;
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.moveTo(vp.x - 12 * Math.max(0.35, cy), vp.y - 4);
+          ctx.lineTo(vp.x + 12 * Math.max(0.35, cy), vp.y - 4);
+          ctx.lineTo(vp.x + 8 * Math.max(0.35, cy), vp.y + 4);
+          ctx.lineTo(vp.x - 8 * Math.max(0.35, cy), vp.y + 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else if (hg === "head_cyber_lattice_mask") {
+          ctx.strokeStyle = gc;
+          ctx.shadowColor = gc;
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(vp.x - 11 * Math.max(0.35, cy), vp.y - 5, 22 * Math.max(0.35, cy), 9);
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      if (hg === "head_phones") {
+        ctx.strokeStyle = ac;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(hp.x, hp.y - 1, 17 * hp.sc, Math.PI, 0);
+        ctx.stroke();
+        ctx.fillStyle = ac;
+        ctx.fillRect(hp.x - 18.5 * hp.sc, hp.y - 4 * hp.sc, 4 * hp.sc, 9 * hp.sc);
+        ctx.fillRect(hp.x + 14.5 * hp.sc, hp.y - 4 * hp.sc, 4 * hp.sc, 9 * hp.sc);
+      } else if (hg === "head_halo_diadem") {
+        const cr = p3(0, -61, 4, yaw);
+        ctx.strokeStyle = gc;
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cr.x, cr.y + 2, 12 * cr.sc, Math.PI, 0);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else if (hg === "head_prism_crest") {
+        const cr = p3(0, -63, 4, yaw);
+        ctx.fillStyle = gc;
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowColor = gc;
+        ctx.shadowBlur = 15;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cr.x, cr.y - 8 * cr.sc);
+        ctx.lineTo(cr.x + 8 * cr.sc, cr.y);
+        ctx.lineTo(cr.x, cr.y + 7 * cr.sc);
+        ctx.lineTo(cr.x - 8 * cr.sc, cr.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else if (hg === "head_solar_crown" || String(hg || "").startsWith("custom_headgear")) {
+        const cr = p3(0, -61, 4, yaw);
+        ctx.fillStyle = "#facc15";
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowColor = "#facc15";
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cr.x - 12 * cr.sc, cr.y + 4 * cr.sc);
+        ctx.lineTo(cr.x - 8 * cr.sc, cr.y - 7 * cr.sc);
+        ctx.lineTo(cr.x - 3 * cr.sc, cr.y);
+        ctx.lineTo(cr.x, cr.y - 10 * cr.sc);
+        ctx.lineTo(cr.x + 3 * cr.sc, cr.y);
+        ctx.lineTo(cr.x + 8 * cr.sc, cr.y - 7 * cr.sc);
+        ctx.lineTo(cr.x + 12 * cr.sc, cr.y + 4 * cr.sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else if (hg === "head_void_horned_circlet") {
+        const cr = p3(0, -59, 2, yaw);
+        ctx.strokeStyle = "#c084fc";
+        ctx.shadowColor = "#c084fc";
+        ctx.shadowBlur = 15;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cr.x - 15 * cr.sc, cr.y - 9 * cr.sc);
+        ctx.quadraticCurveTo(cr.x - 8 * cr.sc, cr.y + 3 * cr.sc, cr.x, cr.y + 3 * cr.sc);
+        ctx.quadraticCurveTo(cr.x + 8 * cr.sc, cr.y + 3 * cr.sc, cr.x + 15 * cr.sc, cr.y - 9 * cr.sc);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    (function animLoop() {
+      avaTick++;
+      if (orbitOn && !isDraggingRig) {
+        setYaw(avaYaw + 0.9);
+      }
+      drawAvatarRig(document.getElementById("fullAvatarCanvas"), 1.12, true);
+      drawAvatarRig(document.getElementById("miniAvatarCanvas"), 0.17, false);
+      if (document.getElementById("profileModalBackdrop")?.classList.contains("open")) {
+        drawAvatarRig(document.getElementById("modalAvatarCanvas"), 0.58, false);
+      }
+      requestAnimationFrame(animLoop);
+    })();
+
+    function selectRigSlot(i) {
+      pushUndo();
+      state.activeRigIndex = i;
+      previewGear = {};
+      const prevBan = document.getElementById("previewBanner");
+      if (prevBan) prevBan.style.display = "none";
+      persistState();
+      renderAvatarStudio();
+    }
+
+    function updateRigField(k, v) {
+      pushUndo();
+      getRig()[k] = v;
+      persistState();
+      renderAvatarStudio();
+    }
+
+    function clearPreview() {
+      previewGear = {};
+      const prevBan = document.getElementById("previewBanner");
+      if (prevBan) prevBan.style.display = "none";
+      renderAvatarStudio();
+    }
+
+    function setGearFilter(c, btn) {
+      activeFilter = c;
+      document.querySelectorAll("#gearCategoryTabs .btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderAvatarStudio();
+    }
+
+    function forgeLimitlessItem(ev) {
+      if (!state.architectAscended) return;
+      const s = document.getElementById("customForgedSlot")?.value || "outfit";
+      const n = document.getElementById("customForgedName")?.value.trim() || "";
+      if (!n) return;
+      pushUndo();
+      const id = "custom_" + s + "_" + Date.now();
+      state.customForgedItems.unshift({ id, name: n, slot: s, cat: s, cost: 0, minRank: 1, prestige: true });
+      state.unlockedGear.push(id);
+      getRig().equipped[s] = id;
+      const nInp = document.getElementById("customForgedName");
+      if (nInp) nInp.value = "";
+      persistState();
+      renderAvatarStudio();
+      spawnFloatingText("FORGED", ev?.clientX, ev?.clientY);
+    }
+
+    function renderAvatarStudio() {
+      const rig = getRig();
+      const rk = getRank().rank;
+      [0, 1, 2].forEach((i) => {
+        document.getElementById(`rigBtn${i}`)?.classList.toggle("active", (Number(state.activeRigIndex) || 0) === i);
+      });
+      const frameSel = document.getElementById("studioFrameSelect");
+      if (frameSel) frameSel.value = rig.frameType || "frame2";
+      const hairSel = document.getElementById("studioHairSelect");
+      if (hairSel) hairSel.value = rig.hairStyle || "pixie";
+      const limBox = document.getElementById("architectLimitlessBox");
+      if (limBox) limBox.style.display = state.architectAscended ? "block" : "none";
+
+      const tabsRow = document.getElementById("gearCategoryTabs");
+      if (tabsRow && !tabsRow.querySelector('[data-ur-tab="1"]')) {
+        const urBtn = document.createElement("button");
+        urBtn.className = "btn btn-sm";
+        urBtn.setAttribute("data-ur-tab", "1");
+        urBtn.textContent = "Ultra Rare";
+        urBtn.onclick = function () { setGearFilter("ultra_rare", this); };
+        tabsRow.appendChild(urBtn);
+      }
+
+      const fillSw = (id, pal, cur, prop) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.innerHTML = "";
+        pal.forEach((x) => {
+          const d = document.createElement("button");
+          d.className = `swatch ${cur === x.h ? "sel" : ""}`;
+          d.style.background = x.h;
+          d.onclick = () => {
+            pushUndo();
+            rig[prop] = x.h;
+            persistState();
+            renderAvatarStudio();
+          };
+          b.appendChild(d);
+        });
+      };
+
+      fillSw("outfitSwatchRow", OUTFIT_COLORS, rig.outfitColor, "outfitColor");
+      fillSw("accSwatchRow", ACC_COLORS, rig.accColor, "accColor");
+      fillSw("glowSwatchRow", ACC_COLORS, rig.glowColor, "glowColor");
+
+      const pr = document.getElementById("poseButtonsRow");
+      if (pr) {
+        pr.innerHTML = "";
+        POSES.forEach((p) => {
+          const reqPoseRank = p.minRank || 1;
+          const okPoseRank = state.architectAscended || rk >= reqPoseRank;
+          const unl = state.architectAscended || (state.unlockedPoses.includes(p.id) && okPoseRank);
+          const btn = document.createElement("button");
+          btn.className = `btn btn-sm ${rig.pose === p.id ? "active" : ""}`;
+          btn.textContent = unl
+            ? (reqPoseRank > 1 ? `${p.label} [RK ${reqPoseRank}]` : p.label)
+            : `🔒 ${p.label} · RK ${reqPoseRank} (${p.cost})`;
+          btn.onclick = (ev) => {
+            if (unl) {
+              pushUndo();
+              rig.pose = p.id;
+              persistState();
+              renderAvatarStudio();
+            } else if (!okPoseRank) {
+              alert(`Requires Rank ${reqPoseRank} (currently Rank ${rk}).`);
+            } else if (state.engrams >= p.cost) {
+              pushUndo();
+              state.engrams -= p.cost;
+              if (!state.unlockedPoses.includes(p.id)) state.unlockedPoses.push(p.id);
+              rig.pose = p.id;
+              awardProgress(20, 0, ev, 30);
+              renderAvatarStudio();
+            } else {
+              alert("Need more Engrams.");
+            }
+          };
+          pr.appendChild(btn);
+        });
+      }
+
+      const gr = document.getElementById("earnablesGrid");
+      if (!gr) return;
+      gr.innerHTML = "";
+      allItems(state)
+        .filter((it) => activeFilter === "all" || it.cat === activeFilter)
+        .forEach((it) => {
+          const reqR = it.minRank || 1;
+          const okR = state.architectAscended || rk >= reqR;
+          const unl = state.architectAscended || state.unlockedGear.includes(it.id);
+          const eqp = rig.equipped?.[it.slot] === it.id;
+          const tierClass = it.ultraRare ? "tier-ultra" : (it.prestige ? "tier-prestige" : "");
+          const c = document.createElement("div");
+          c.className = `gear-card ${tierClass} ${eqp ? "eqp" : ""} ${previewGear[it.slot] === it.id ? "prev" : ""}`;
+          c.innerHTML = `
+            <div>
+              <div class="shop-emblem">${renderShopEmblemHtml(it, rig)}</div>
+              <div style="display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap">
+                <span class="sub">${it.slot}</span>
+                ${it.ultraRare ? `<span class="ultra-tag">ULTRA RARE</span>` : (it.prestige ? `<span class="prestige-tag">PRESTIGE</span>` : `<span class="rank-tag">RK ${reqR}+</span>`)}
+              </div>
+              <div style="font-size:0.75rem;font-weight:700;margin-top:3px">${esc(it.name)}</div>
+            </div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap">
+              ${!unl ? `<button class="btn btn-sm" data-p="1">Preview</button>` : ""}
+              ${eqp ? `<button class="btn btn-sm" data-u="1">Unequip</button>` : ""}
+              <button class="btn btn-sm ${eqp ? "active" : ""}" data-m="1">${eqp ? "Equipped" : unl ? "Equip" : it.cost + " ENG"}</button>
+            </div>
+          `;
+          if (c.querySelector("[data-p]")) {
+            c.querySelector("[data-p]").onclick = () => {
+              previewGear[it.slot] = it.id;
+              const lbl = document.getElementById("previewItemLabel");
+              const ban = document.getElementById("previewBanner");
+              if (lbl) lbl.textContent = it.name;
+              if (ban) ban.style.display = "block";
+              renderAvatarStudio();
+            };
+          }
+          if (c.querySelector("[data-u]")) {
+            c.querySelector("[data-u]").onclick = () => unequipSlot(it.slot);
+          }
+          c.querySelector("[data-m]").onclick = (ev) => {
+            if (eqp) {
+              unequipSlot(it.slot);
+            } else if (unl) {
+              pushUndo();
+              delete previewGear[it.slot];
+              const ban = document.getElementById("previewBanner");
+              if (ban) ban.style.display = "none";
+              rig.equipped[it.slot] = it.id;
+              persistState();
+              renderAvatarStudio();
+            } else if (!okR) {
+              alert(`Requires Rank ${reqR} (currently Rank ${rk}).`);
+            } else if (state.engrams >= it.cost) {
+              pushUndo();
+              state.engrams -= it.cost;
+              state.unlockedGear.push(it.id);
+              delete previewGear[it.slot];
+              const ban = document.getElementById("previewBanner");
+              if (ban) ban.style.display = "none";
+              rig.equipped[it.slot] = it.id;
+              awardProgress(25, 0, ev, 35);
+              renderAvatarStudio();
+            } else {
+              alert("Need more Engrams.");
+            }
+          };
+          gr.appendChild(c);
+        });
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (!masterGain) {
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = jazzVol;
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 32;
+        freqData = new Uint8Array(analyserNode.frequencyBinCount);
+        masterGain.connect(analyserNode);
+        analyserNode.connect(audioCtx.destination);
+      }
+      if (!rainGain) {
+        const b = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+        const d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.035;
+        const s = audioCtx.createBufferSource();
+        s.buffer = b;
+        s.loop = true;
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 1300;
+        rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0;
+        s.connect(lp);
+        lp.connect(rainGain);
+        rainGain.connect(audioCtx.destination);
+        s.start();
+      }
+    }
+
+    function startJazz() {
+      const tr = JAZZ_TRACKS[activeJazzKey] || JAZZ_TRACKS.midnight_velvet;
+      const ms = Math.round((60 / tr.bpm / 2) * 1000);
+      jazzStep = 0;
+      clearInterval(jazzTimer);
+      jazzTimer = setInterval(() => {
+        if (!jazzPlaying || !audioCtx) return;
+        const st = jazzStep % 16;
+        const bar = Math.floor(st / 4);
+        const now = audioCtx.currentTime;
+        if (st % 4 === 0) {
+          tr.chords[bar].forEach((f) => {
+            const o = audioCtx.createOscillator();
+            const fl = audioCtx.createBiquadFilter();
+            const g = audioCtx.createGain();
+            o.type = "sine";
+            o.frequency.value = f;
+            fl.type = "lowpass";
+            fl.frequency.value = warmOn ? 1100 : 2400;
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.05, now + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + (ms * 3.6) / 1000);
+            o.connect(fl);
+            fl.connect(g);
+            g.connect(masterGain);
+            o.start(now);
+            o.stop(now + (ms * 3.7) / 1000);
+          });
+        }
+        if (tr.bass[st]) {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = "triangle";
+          o.frequency.value = tr.bass[st];
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.18, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + (ms * 1.7) / 1000);
+          o.connect(g);
+          g.connect(masterGain);
+          o.start(now);
+          o.stop(now + (ms * 1.8) / 1000);
+        }
+        jazzStep++;
+      }, ms);
+    }
+
+    function toggleJazzLounge() {
+      const b = document.getElementById("audioToggleBtn");
+      const eq = document.getElementById("eqBars");
+      if (!jazzPlaying) {
+        ensureAudio();
+        jazzPlaying = true;
+        masterGain.gain.setTargetAtTime(jazzVol, audioCtx.currentTime, 0.12);
+        startJazz();
+        if (b) b.textContent = "Pause";
+        if (eq) eq.classList.add("playing");
+      } else {
+        jazzPlaying = false;
+        clearInterval(jazzTimer);
+        if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
+        if (b) b.textContent = "Play Jazz";
+        if (eq) eq.classList.remove("playing");
+      }
+    }
+
+    function switchJazzTrack(k) {
+      activeJazzKey = k;
+      const lbl = document.getElementById("jazzChordReadout");
+      if (lbl) lbl.textContent = (JAZZ_TRACKS[k] || JAZZ_TRACKS.midnight_velvet).label;
+      if (jazzPlaying) {
+        clearInterval(jazzTimer);
+        startJazz();
+      }
+    }
+
+    function setJazzVolume(v) {
+      jazzVol = Number(v);
+      if (masterGain && jazzPlaying) masterGain.gain.value = jazzVol;
+    }
+
+    function toggleVinylWarmth() {
+      warmOn = !warmOn;
+      const btn = document.getElementById("vinylWarmthBtn");
+      if (btn) btn.textContent = `Warmth: ${warmOn ? "ON" : "OFF"}`;
+    }
+
+    function toggleRainAmbience() {
+      ensureAudio();
+      rainOn = !rainOn;
+      const btn = document.getElementById("rainAmbienceBtn");
+      if (btn) btn.textContent = `Rain: ${rainOn ? "ON" : "OFF"}`;
+      if (rainGain && audioCtx) rainGain.gain.setTargetAtTime(rainOn ? 0.4 : 0.0001, audioCtx.currentTime, 0.1);
+    }
+
+    function setAudioSleepTimer(m) {
+      if (sleepTo) clearTimeout(sleepTo);
+      if (!Number(m)) return;
+      sleepTo = setTimeout(() => {
+        if (jazzPlaying) toggleJazzLounge();
+        if (rainOn) toggleRainAmbience();
+      }, Number(m) * 60000);
+      spawnFloatingText(`FADE: ${m}M`, window.innerWidth / 2, 100);
+    }
+
+    function connectMusicService() {
+      const prov = document.getElementById("musicProviderSelect")?.value || "Spotify";
+      const u = document.getElementById("musicStreamUrl")?.value.trim() || "";
+      if (!u) return;
+      state.musicProvider = prov;
+      state.musicUrl = u;
+      persistState();
+      renderMusic();
+    }
+
+    function renderMusic() {
+      const box = document.getElementById("musicEmbedContainer");
+      if (!box) return;
+      if (!state.musicUrl) {
+        box.innerHTML = "";
+        return;
+      }
+      let s = state.musicUrl;
+      if (s.includes("open.spotify.com/") && !s.includes("/embed/")) {
+        s = s.replace("open.spotify.com/", "open.spotify.com/embed/");
+      } else if (s.includes("music.apple.com/")) {
+        s = s.replace("music.apple.com/", "embed.music.apple.com/");
+      } else if (s.includes("soundcloud.com/") && !s.includes("w.soundcloud.com/player")) {
+        s = `https://w.soundcloud.com/player/?url=${encodeURIComponent(s)}&color=%23ffffff&auto_play=false`;
+      }
+      box.innerHTML = `<div class="sub" style="margin:4px 0">● ${esc(state.musicProvider || "Stream")} Linked</div><iframe src="${esc(s)}" width="100%" height="84" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="border-radius:8px"></iframe>`;
+    }
+
+    const sCvs = document.getElementById("starfieldCanvas");
+    const sCtx = sCvs ? sCvs.getContext("2d") : null;
+
+    function resStar() {
+      if (!sCvs) return;
+      sCvs.width = window.innerWidth;
+      sCvs.height = window.innerHeight;
+      stars = Array.from({ length: 145 }, (_, i) => ({
+        x: Math.random() * sCvs.width,
+        y: Math.random() * sCvs.height,
+        r: Math.random() * 1.5 + 0.3,
+        a: Math.random() * 0.85 + 0.15,
+        tw: Math.random() * 0.03 + 0.008,
+        z: (i % 3) + 1
+      }));
+    }
+
+    window.addEventListener("resize", resStar);
+    resStar();
+    window.addEventListener("pointermove", (e) => {
+      camPx = (e.clientX / window.innerWidth - 0.5) * 22;
+      camPy = (e.clientY / window.innerHeight - 0.5) * 22;
+    });
+
+    (function drawSky() {
+      if (sCvs && sCtx) {
+        sCtx.clearRect(0, 0, sCvs.width, sCvs.height);
+        const pts = stars.map((s) => {
+          s.a += s.tw;
+          if (s.a > 1 || s.a < 0.15) s.tw *= -1;
+          return {
+            x: (s.x + camPx * s.z + sCvs.width) % sCvs.width,
+            y: (s.y + camPy * s.z + sCvs.height) % sCvs.height,
+            r: s.r,
+            a: s.a
+          };
+        });
+
+        pts.forEach((s) => {
+          sCtx.fillStyle = `rgba(255,255,255,${s.a.toFixed(2)})`;
+          sCtx.beginPath();
+          sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          sCtx.fill();
+        });
+
+        sCtx.strokeStyle = "rgba(255,255,255,0.06)";
+        sCtx.lineWidth = 1;
+        for (let i = 0; i < pts.length; i += 4) {
+          for (let j = i + 1; j < Math.min(pts.length, i + 8); j++) {
+            if (Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < 110) {
+              sCtx.beginPath();
+              sCtx.moveTo(pts[i].x, pts[i].y);
+              sCtx.lineTo(pts[j].x, pts[j].y);
+              sCtx.stroke();
+            }
+          }
+        }
+
+        if (shStars.length < starDens && Math.random() < 0.14) {
+          shStars.push({
+            x: Math.random() * sCvs.width * 1.2,
+            y: Math.random() * sCvs.height * 0.45 - 20,
+            vx: -7.5,
+            vy: 4.8,
+            len: 125,
+            life: 1
+          });
+        }
+
+        for (let i = shStars.length - 1; i >= 0; i--) {
+          const st = shStars[i];
+          st.x += st.vx;
+          st.y += st.vy;
+          st.life -= 0.012;
+          const tx = st.x - st.vx * (st.len / 9);
+          const ty = st.y - st.vy * (st.len / 9);
+          const g = sCtx.createLinearGradient(st.x, st.y, tx, ty);
+          g.addColorStop(0, `rgba(255,255,255,${Math.max(0, st.life)})`);
+          g.addColorStop(1, "rgba(255,255,255,0)");
+          sCtx.strokeStyle = g;
+          sCtx.lineWidth = 2.2;
+          sCtx.beginPath();
+          sCtx.moveTo(st.x, st.y);
+          sCtx.lineTo(tx, ty);
+          sCtx.stroke();
+          if (st.life <= 0 || st.x < -150 || st.y > sCvs.height + 150) {
+            shStars.splice(i, 1);
+          }
+        }
+      }
+
+      requestAnimationFrame(drawSky);
+    })();
+
+    function setClockTheme(t) {
+      state.clockTheme = t;
+      const pill = document.getElementById("telemetryPill");
+      if (pill) pill.className = `pill ${t === "default" ? "" : t}`;
+      persistState();
+    }
+
+    function toggleClockFormat() {
+      state.clock24h = !state.clock24h;
+      persistState();
+      updateClocks();
+    }
+
+    function toggleWeatherSkySync() {
+      state.weatherSkySync = state.weatherSkySync === false ? true : false;
+      const btn = document.getElementById("weatherSyncBtn");
+      if (btn) btn.textContent = `Sky Sync: ${state.weatherSkySync ? "ON" : "OFF"}`;
+      persistState();
+    }
+
+    async function fetchRegionWeather(ov) {
+      const q = (ov || document.getElementById("weatherRegionInput")?.value || "").trim();
+      if (!q) return;
+      const lbl = document.getElementById("weatherDisplayText");
+      if (!lbl) return;
+      lbl.textContent = "Locating...";
+      try {
+        const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1`)).json();
+        if (!g.results?.length) {
+          lbl.textContent = "Not found";
+          return;
+        }
+        const p = g.results[0];
+        const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,weather_code&temperature_unit=fahrenheit`)).json();
+        const cond = w.current.weather_code === 0 ? "Clear" : (w.current.weather_code < 70 ? "Rain" : "Cloudy");
+        state.weatherCity = q;
+        state.lastWeatherCond = cond;
+        persistState();
+        lbl.textContent = `${p.name}: ${Math.round(w.current.temperature_2m)}°F · ${cond}`;
+        if (state.weatherSkySync !== false && cond === "Rain") starDens = 8;
+      } catch {
+        lbl.textContent = "Offline";
+      }
+    }
+
+    function setNotepadSubMode(m) {
+      noteMode = m;
+      ["Write", "Split", "Cards"].forEach((x) => {
+        document.getElementById(`noteMode${x}Btn`)?.classList.toggle("active", x.toLowerCase() === m);
+      });
+      const edSec = document.getElementById("notepadEditorSection");
+      const fcSec = document.getElementById("flashcardsSection");
+      const spWrap = document.getElementById("notepadSplitWrap");
+      const mdPane = document.getElementById("markdownPreviewPane");
+      if (edSec) edSec.style.display = m === "cards" ? "none" : "block";
+      if (fcSec) fcSec.style.display = m === "cards" ? "block" : "none";
+      if (spWrap) spWrap.classList.toggle("active", m === "split");
+      if (mdPane) mdPane.style.display = m === "split" ? "block" : "none";
+      if (m === "split") renderMd();
+      if (m === "cards") renderCard();
+    }
+
+    function renderMd() {
+      const pane = document.getElementById("markdownPreviewPane");
+      const ed = document.getElementById("notepadEditor");
+      if (!pane || !ed) return;
+      pane.innerHTML = esc(ed.value)
+        .replace(/^# (.*)$/gm, "<h1>$1</h1>")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function activeNote() {
+      return state.notes.find((n) => n.id === state.activeNoteId) || state.notes[0];
+    }
+
+    function renderNotesList() {
+      const r = document.getElementById("noteTabsRow");
+      const f = (document.getElementById("noteSearchInput")?.value || "").toLowerCase();
+      if (!r) return;
+      r.innerHTML = "";
+      state.notes
+        .filter((n) => n.title.toLowerCase().includes(f) || n.content.toLowerCase().includes(f))
+        .forEach((n) => {
+          const b = document.createElement("button");
+          b.className = `btn btn-sm ${n.id === state.activeNoteId ? "active" : ""}`;
+          b.textContent = n.title;
+          b.onclick = () => {
+            state.activeNoteId = n.id;
+            persistState();
+            renderNotesList();
+            loadNote();
+          };
+          r.appendChild(b);
+        });
+    }
+
+    function loadNote() {
+      const n = activeNote();
+      if (!n) return;
+      const ed = document.getElementById("notepadEditor");
+      if (ed) ed.value = n.content;
+      const stats = document.getElementById("noteStats");
+      if (stats) stats.textContent = `${n.content.trim() ? n.content.trim().split(/\s+/).length : 0} words · Auto-saved`;
+      renderTasks();
+      if (noteMode === "split") renderMd();
+    }
+
+    function saveActiveNoteContent() {
+      const n = activeNote();
+      const ed = document.getElementById("notepadEditor");
+      if (!n || !ed) return;
+      n.content = ed.value;
+      const stats = document.getElementById("noteStats");
+      if (stats) stats.textContent = `${n.content.trim() ? n.content.trim().split(/\s+/).length : 0} words · Auto-saved`;
+      if (noteMode === "split") renderMd();
+      persistState();
+    }
+
+    function createNewNote() {
+      const t = prompt("Note title:", `Note ${state.notes.length + 1}`);
+      if (!t) return;
+      pushUndo();
+      const id = "n_" + Date.now();
+      state.notes.unshift({ id, title: t, locked: false, content: `# ${t}\n`, tasks: [] });
+      state.activeNoteId = id;
+      persistState();
+      renderNotesList();
+      loadNote();
+    }
+
+    function wrapNoteText(a, b) {
+      const el = document.getElementById("notepadEditor");
+      if (!el) return;
+      pushUndo();
+      const s = el.selectionStart;
+      const e = el.selectionEnd;
+      el.setRangeText(a + (el.value.slice(s, e) || "text") + b, s, e, "select");
+      saveActiveNoteContent();
+    }
+
+    function exportActiveNote() {
+      const n = activeNote();
+      if (!n) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([n.content], { type: "text/markdown" }));
+      a.download = `${n.title}.md`;
+      a.click();
+    }
+
+    function renderTasks() {
+      const n = activeNote();
+      const b = document.getElementById("checklistBox");
+      if (!b) return;
+      b.innerHTML = "";
+      (n?.tasks || []).forEach((t, i) => {
+        const d = document.createElement("div");
+        d.className = `row-item ${t.done ? "done" : ""}`;
+        d.innerHTML = `<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${i},event)"/><span>${esc(t.text)}</span></label><button class="btn btn-sm" onclick="delTask(${i})">×</button>`;
+        b.appendChild(d);
+      });
+    }
+
+    function addChecklistTask() {
+      const t = prompt("Task:");
+      if (!t) return;
+      pushUndo();
+      activeNote().tasks.push({ text: t, done: false });
+      persistState();
+      renderTasks();
+    }
+
+    function toggleTask(i, ev) {
+      const t = activeNote().tasks[i];
+      if (!t) return;
+      t.done = !t.done;
+      if (t.done) awardProgress(15, 10, ev, 20);
+      persistState();
+      renderTasks();
+    }
+
+    function delTask(i) {
+      pushUndo();
+      activeNote().tasks.splice(i, 1);
+      persistState();
+      renderTasks();
+    }
+
+    function renderCard() {
+      const bodyEl = document.getElementById("flashcardBodyText");
+      if (!bodyEl) return;
+      const cs = state.flashcards || [];
+      if (!cs.length) {
+        bodyEl.textContent = "No cards yet.";
+        return;
+      }
+      cardIdx = ((cardIdx % cs.length) + cs.length) % cs.length;
+      const c = cs[cardIdx];
+      const cntEl = document.getElementById("flashcardCounter");
+      const sideEl = document.getElementById("flashcardSideTag");
+      if (cntEl) cntEl.textContent = `CARD ${cardIdx + 1} OF ${cs.length}`;
+      if (sideEl) sideEl.textContent = cardFlip ? "DEFINITION" : "TERM";
+      bodyEl.textContent = cardFlip ? c.def : c.term;
+    }
+
+    function flipFlashcard() {
+      cardFlip = !cardFlip;
+      renderCard();
+    }
+
+    function stepFlashcard(d) {
+      cardIdx += d;
+      cardFlip = false;
+      renderCard();
+    }
+
+    function markFlashcardMastered(ev) {
+      awardProgress(15, 10, ev, 20);
+      stepFlashcard(1);
+    }
+
+    function addCustomFlashcard() {
+      const t = prompt("Term:");
+      const d = prompt("Definition:");
+      if (!t || !d) return;
+      pushUndo();
+      state.flashcards.unshift({ term: t.trim(), def: d.trim() });
+      cardIdx = 0;
+      cardFlip = false;
+      persistState();
+      renderCard();
+    }
+
+    function importFlashcardsFromNote() {
+      const n = activeNote();
+      if (!n) return;
+      let add = 0;
+      n.content.split("\n").forEach((l) => {
+        const i = l.indexOf("::");
+        if (i > 0) {
+          const t = l.slice(0, i).trim();
+          const d = l.slice(i + 2).trim();
+          if (t && d && !state.flashcards.some((x) => x.term === t)) {
+            state.flashcards.unshift({ term: t, def: d });
+            add++;
+          }
+        }
+      });
+      persistState();
+      renderCard();
+      alert(add ? `Added ${add} card(s).` : "No Term :: Definition lines found.");
+    }
+
+    function shiftCalendarMonth(d) {
+      calM += d;
+      if (calM < 0) {
+        calM = 11;
+        calY--;
+      }
+      if (calM > 11) {
+        calM = 0;
+        calY++;
+      }
+      renderCalendar();
+    }
+
+    function jumpCalendarToday() {
+      const n = new Date();
+      calY = n.getFullYear();
+      calM = n.getMonth();
+      calSel = dateKey(n);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const ms = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      const mLbl = document.getElementById("calMonthLabel");
+      if (mLbl) mLbl.textContent = `${ms[calM]} ${calY}`;
+      const g = document.getElementById("calGrid");
+      if (!g) return;
+      g.innerHTML = "";
+      const fd = new Date(calY, calM, 1).getDay();
+      const dim = new Date(calY, calM + 1, 0).getDate();
+      const pd = new Date(calY, calM, 0).getDate();
+      const tk = dateKey();
+
+      for (let i = 0; i < 42; i++) {
+        let dn;
+        let m = calM;
+        let y = calY;
+        let oth = false;
+        if (i < fd) {
+          dn = pd - fd + i + 1;
+          oth = true;
+          m = calM - 1;
+          if (m < 0) {
+            m = 11;
+            y--;
+          }
+        } else if (i >= fd + dim) {
+          dn = i - (fd + dim) + 1;
+          oth = true;
+          m = calM + 1;
+          if (m > 11) {
+            m = 0;
+            y++;
+          }
+        } else {
+          dn = i - fd + 1;
+        }
+        const dk = `${y}-${String(m + 1).padStart(2, "0")}-${String(dn).padStart(2, "0")}`;
+        const evs = state.calendarEvents?.[dk] || [];
+        const c = document.createElement("div");
+        c.className = `cal-cell ${oth ? "other" : ""} ${dk === tk ? "today" : ""} ${dk === calSel ? "sel" : ""}`;
+        c.innerHTML = `<strong style="font-family:var(--mono);font-size:0.7rem">${dn}</strong><div>${evs.slice(0, 2).map((e) => `<div class="cal-pill">${esc(e.title)}</div>`).join("")}</div>`;
+        c.onclick = () => {
+          calSel = dk;
+          renderCalendar();
+        };
+        g.appendChild(c);
+      }
+
+      const selLbl = document.getElementById("calSelectedDateLabel");
+      if (selLbl) selLbl.textContent = `SELECTED: ${calSel}`;
+      const l = document.getElementById("calDayEventsList");
+      if (!l) return;
+      l.innerHTML = "";
+      (state.calendarEvents?.[calSel] || []).forEach((e, i) => {
+        const d = document.createElement("div");
+        d.className = `row-item ${e.done ? "done" : ""}`;
+        d.innerHTML = `<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" ${e.done ? "checked" : ""} onchange="togEv(${i},event)"/><span>${e.time ? esc(e.time) + " · " : ""}${esc(e.title)}</span></label><button class="btn btn-sm" onclick="delEv(${i})">×</button>`;
+        l.appendChild(d);
+      });
+    }
+
+    function addCalendarEvent(ev) {
+      const tInp = document.getElementById("calEventTitle");
+      const t = tInp?.value.trim() || "";
+      const tm = document.getElementById("calEventTime")?.value || "";
+      if (!t) return;
+      pushUndo();
+      state.calendarEvents[calSel] = state.calendarEvents[calSel] || [];
+      state.calendarEvents[calSel].push({ id: "ev_" + Date.now(), title: t, time: tm, done: false });
+      if (tInp) tInp.value = "";
+      awardProgress(15, 10, ev, 25);
+      renderCalendar();
+    }
+
+    function togEv(i, ev) {
+      const e = state.calendarEvents[calSel]?.[i];
+      if (!e) return;
+      e.done = !e.done;
+      if (e.done) awardProgress(15, 10, ev, 25);
+      persistState();
+      renderCalendar();
+    }
+
+    function delEv(i) {
+      pushUndo();
+      state.calendarEvents[calSel]?.splice(i, 1);
+      persistState();
+      renderCalendar();
+    }
+
+    async function getFeed() {
+      return FIREBASE_DB_URL
+        ? (await cloudGet("feed")) || JSON.parse(localStorage.getItem(FEED_KEY) || "[]")
+        : JSON.parse(localStorage.getItem(FEED_KEY) || "[]");
+    }
+
+    async function publishFeedPost(ev) {
+      const inp = document.getElementById("feedPostText");
+      const txt = inp?.value.trim() || "";
+      if (!txt) return;
+      inp.value = "";
+      let posts = [];
+      try {
+        posts = JSON.parse(localStorage.getItem(FEED_KEY) || "[]");
+      } catch {}
+      posts.unshift({
+        id: "p_" + Date.now(),
+        author: state.username,
+        isArchitect: !!state.architectAscended,
+        rankText: `LVL ${getLevel().level} · RANK ${getRank().rank}`,
+        text: txt,
+        likes: 1
+      });
+      localStorage.setItem(FEED_KEY, JSON.stringify(posts));
+      lastFeedTop = posts[0].id;
+      renderFeed(posts);
+      awardProgress(20, 15, ev, 30);
+      if (FIREBASE_DB_URL) await cloudPut("feed", posts);
+    }
+
+    async function shareProfileCardToFeed(ev) {
+      const inp = document.getElementById("feedPostText");
+      if (inp) inp.value = `Frame: ${state.activeFrame} · Pose: ${getRig().pose.toUpperCase()}`;
+      await publishFeedPost(ev);
+    }
+
+    async function renderFeed(ov = null) {
+      const box = document.getElementById("feedStream");
+      if (!box) return;
+      const posts = Array.isArray(ov) ? ov : await getFeed();
+      box.innerHTML = "";
+      posts.forEach((p, i) => {
+        const d = document.createElement("div");
+        d.className = "post";
+        d.innerHTML = `<div style="display:flex;justify-content:space-between"><strong style="cursor:pointer" onclick="openProfileModal('${esc(p.author)}')">${esc(p.author)}</strong><span class="sub">${esc(p.rankText || "")}</span></div><div style="font-size:0.8rem">${esc(p.text)}</div><button class="btn btn-sm" style="align-self:flex-start" onclick="likePost(${i},event)">✦ (${p.likes || 0})</button>`;
+        box.appendChild(d);
+      });
+    }
+
+    async function likePost(i, ev) {
+      const p = await getFeed();
+      if (!p[i]) return;
+      p[i].likes = (Number(p[i].likes) || 0) + 1;
+      localStorage.setItem(FEED_KEY, JSON.stringify(p));
+      renderFeed(p);
+      awardProgress(5, 5, ev, 10);
+      if (FIREBASE_DB_URL) await cloudPut("feed", p);
+    }
+
+    async function getChat() {
+      return FIREBASE_DB_URL
+        ? (await cloudGet("chat")) || JSON.parse(localStorage.getItem(CHAT_KEY) || "[]")
+        : JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
+    }
+
+    async function renderMessenger() {
+      const l = document.getElementById("chatLog");
+      if (!l) return;
+      const ms = await getChat();
+      lastChatLen = ms.length;
+      const html = ms
+        .map((m) => `<div><strong style="cursor:pointer" onclick="openProfileModal('${esc(m.sender)}')">${esc(m.sender)}:</strong> <span style="color:var(--mut)">${esc(m.text)}</span></div>`)
+        .join("");
+      if (l.innerHTML !== html) {
+        const nearBottom = l.scrollHeight - l.scrollTop - l.clientHeight < 28;
+        l.innerHTML = html;
+        if (nearBottom) l.scrollTop = l.scrollHeight;
+      }
+    }
+
+    async function sendChatMessage(ev) {
+      const i = document.getElementById("chatInput");
+      const t = i?.value.trim() || "";
+      if (!t) return;
+      i.value = "";
+      const ms = await getChat();
+      ms.push({ sender: state.username, text: t });
+      lastChatLen = ms.length;
+      clearUnreadChat();
+      localStorage.setItem(CHAT_KEY, JSON.stringify(ms));
+      await renderMessenger();
+      awardProgress(5, 5, ev, 10);
+      if (FIREBASE_DB_URL) await cloudPut("chat", ms);
+    }
+
+    function calcAppend(k) {
+      calcBuf += k;
+      const el = document.getElementById("calcVal");
+      if (el) el.textContent = calcBuf || "0";
+    }
+
+    function calcBackspace() {
+      calcBuf = calcBuf.slice(0, -1);
+      const el = document.getElementById("calcVal");
+      if (el) el.textContent = calcBuf || "0";
+    }
+
+    function calcAction(a) {
+      if (a === "C") {
+        calcBuf = "";
+        const vEl = document.getElementById("calcVal");
+        const eEl = document.getElementById("calcExpr");
+        if (vEl) vEl.textContent = "0";
+        if (eEl) eEl.textContent = "READY";
+      }
+    }
+
+    function calcEvaluate() {
+      const vEl = document.getElementById("calcVal");
+      const eEl = document.getElementById("calcExpr");
+      if (!vEl || !eEl) return;
+      try {
+        if (!calcBuf) return;
+        const r = Function(`"use strict";return(${calcBuf})`)();
+        eEl.textContent = calcBuf;
+        vEl.textContent = String(r);
+        calcBuf = String(r);
+      } catch {
+        vEl.textContent = "ERR";
+        calcBuf = "";
+      }
+    }
+
+    function setFocusDuration(m) {
+      if (focInt) {
+        clearInterval(focInt);
+        focInt = null;
+      }
+      focTot = m * 60;
+      focSec = focTot;
+      const btn = document.getElementById("focusStartBtn");
+      if (btn) btn.textContent = "Start";
+      const br = m === 5;
+      const card = document.getElementById("breakQuizCard");
+      if (card) card.style.display = br ? "block" : "none";
+      if (br) {
+        bqRev = false;
+        renderBq();
+      }
+      renderFoc();
+    }
+
+    function renderBq() {
+      const cs = state.flashcards || [];
+      const el = document.getElementById("breakQuizPrompt");
+      if (!el) return;
+      if (!cs.length) {
+        el.textContent = "No cards.";
+        return;
+      }
+      const c = cs[bqIdx % cs.length];
+      el.textContent = bqRev ? `${c.term} → ${c.def}` : `${c.term} (Tap)`;
+    }
+
+    function revealBreakQuizAnswer() {
+      bqRev = !bqRev;
+      renderBq();
+    }
+
+    function nextBreakQuizCard() {
+      bqIdx++;
+      bqRev = false;
+      renderBq();
+    }
+
+    function renderFoc() {
+      const el = document.getElementById("focusTimerDisplay");
+      if (el) el.textContent = `${String(Math.floor(focSec / 60)).padStart(2, "0")}:${String(focSec % 60).padStart(2, "0")}`;
+    }
+
+    function toggleFocusTimer() {
+      const b = document.getElementById("focusStartBtn");
+      if (focInt) {
+        clearInterval(focInt);
+        focInt = null;
+        if (b) b.textContent = "Resume";
+        return;
+      }
+      if (b) b.textContent = "Pause";
+      focInt = setInterval(() => {
+        focSec--;
+        renderFoc();
+        if (focSec <= 0) {
+          clearInterval(focInt);
+          focInt = null;
+          if (b) b.textContent = "Start";
+          awardProgress(45, 40, { clientX: window.innerWidth - 150, clientY: 200 }, 80);
+          focSec = focTot;
+          renderFoc();
+        }
+      }, 1000);
+    }
+
+    function resetFocusTimer() {
+      if (focInt) {
+        clearInterval(focInt);
+        focInt = null;
+      }
+      focSec = focTot;
+      const b = document.getElementById("focusStartBtn");
+      if (b) b.textContent = "Start";
+      renderFoc();
+    }
+
+    function switchArcadeMode(m) {
+      ["Dodge", "Type", "Memory", "Pong"].forEach((x) => {
+        const box = document.getElementById(`arcade${x}Box`);
+        if (box) box.style.display = x.toLowerCase() === m ? "block" : "none";
+        document.getElementById(`gameTab${x}`)?.classList.toggle("active", x.toLowerCase() === m);
+      });
+      if (m === "type") renderType();
+    }
+
+    const aCvs = document.getElementById("arcadeCanvas");
+    const aCtx = aCvs ? aCvs.getContext("2d") : null;
+
+    if (aCvs) {
+      aCvs.addEventListener("mousemove", (e) => {
+        const r = aCvs.getBoundingClientRect();
+        px = ((e.clientX - r.left) / r.width) * aCvs.width;
+      });
+    }
+
+    function startDodgeGame() {
+      if (!aCvs || !aCtx) return;
+      if (dodId) cancelAnimationFrame(dodId);
+      dodSc = 0;
+      haz = [];
+      dodRun = true;
+      dodLoop();
+    }
+
+    function dodLoop() {
+      if (!dodRun || !aCvs || !aCtx) return;
+      aCtx.clearRect(0, 0, aCvs.width, aCvs.height);
+      dodSc++;
+      const scEl = document.getElementById("dodgeScore");
+      if (scEl) scEl.textContent = dodSc;
+      if (Math.random() < 0.08) haz.push({ x: Math.random() * aCvs.width, y: -10, r: 8, vy: 3.5 });
+      aCtx.fillStyle = "#ffffff";
+      aCtx.beginPath();
+      aCtx.moveTo(px, 175);
+      aCtx.lineTo(px - 11, 196);
+      aCtx.lineTo(px + 11, 196);
+      aCtx.closePath();
+      aCtx.fill();
+
+      for (let i = haz.length - 1; i >= 0; i--) {
+        const h = haz[i];
+        h.y += h.vy;
+        aCtx.strokeStyle = "#ffffff";
+        aCtx.beginPath();
+        aCtx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+        aCtx.stroke();
+        if (Math.hypot(h.x - px, h.y - 186) < h.r + 9) {
+          dodRun = false;
+          awardProgress(Math.max(10, Math.floor(dodSc / 15)), 10, { clientX: window.innerWidth / 2, clientY: 300 }, 20);
+          return;
+        }
+      }
+      dodId = requestAnimationFrame(dodLoop);
+    }
+
+    function updateGhost() {
+      const m = document.getElementById("ghostPaceMarker");
+      if (!m || !state.bestTypingWpm || !tStart) {
+        if (m) m.style.left = "0%";
+        return;
+      }
+      const pct = Math.min(100, ((state.bestTypingWpm * 5 * ((Date.now() - tStart) / 60000)) / Math.max(1, tLine.length)) * 100);
+      m.style.left = `${pct}%`;
+    }
+
+    function renderType() {
+      const inp = document.getElementById("typeSprintInput");
+      if (!inp) return;
+      const v = inp.value;
+      let h = "";
+      let ok = 0;
+      for (let i = 0; i < tLine.length; i++) {
+        const c = esc(tLine[i]);
+        if (i < v.length) {
+          if (v[i] === tLine[i]) {
+            ok++;
+            h += `<span class="t-ok">${c}</span>`;
+          } else {
+            h += `<span class="t-bad">${c}</span>`;
+          }
+        } else if (i === v.length) {
+          h += `<span class="t-cur">${c}</span>`;
+        } else {
+          h += `<span class="t-rem">${c}</span>`;
+        }
+      }
+      const disp = document.getElementById("typeStreamDisplay");
+      const fill = document.getElementById("typingProgressFill");
+      const acc = document.getElementById("typeAccVal");
+      const cmb = document.getElementById("typeComboVal");
+      const bst = document.getElementById("typeBestVal");
+      if (disp) disp.innerHTML = h;
+      if (fill) fill.style.width = `${Math.min(100, Math.round((ok / Math.max(1, tLine.length)) * 100))}%`;
+      if (acc) acc.textContent = `${v.length ? Math.round((ok / v.length) * 100) : 100}%`;
+      if (cmb) cmb.textContent = `${typeCombo}x`;
+      if (bst) bst.textContent = state.bestTypingWpm || 0;
+      updateGhost();
+    }
+
+    function checkTypingProgress(ev) {
+      const inp = document.getElementById("typeSprintInput");
+      if (!inp) return;
+      const v = inp.value;
+      if (!tStart && v.length) tStart = Date.now();
+      if (v.length > tPrev) {
+        if (v[v.length - 1] === tLine[v.length - 1]) {
+          typeCombo++;
+          tMax = Math.max(tMax, typeCombo);
+        } else {
+          typeCombo = 0;
+        }
+      }
+      tPrev = v.length;
+      if (tStart && v.length) {
+        const wpmEl = document.getElementById("typeWpmVal");
+        if (wpmEl) wpmEl.textContent = Math.round((v.length / 5) / Math.max(0.02, (Date.now() - tStart) / 60000));
+      }
+      renderType();
+      if (v === tLine) {
+        const wpm = Math.round((tLine.length / 5) / Math.max(0.04, (Date.now() - tStart) / 60000));
+        state.bestTypingWpm = Math.max(Number(state.bestTypingWpm) || 0, wpm);
+        const met = document.getElementById("typeMetrics");
+        if (met) met.textContent = `Cleared! ${wpm} WPM · Max ${tMax}x`;
+        awardProgress(25, 20, ev, 35);
+        nextTypingPrompt();
+      }
+    }
+
+    function nextTypingPrompt() {
+      tLine = TYPING_LINES[Math.floor(Math.random() * TYPING_LINES.length)];
+      const inp = document.getElementById("typeSprintInput");
+      if (inp) inp.value = "";
+      tStart = null;
+      typeCombo = 0;
+      tMax = 0;
+      tPrev = 0;
+      const wpmEl = document.getElementById("typeWpmVal");
+      if (wpmEl) wpmEl.textContent = "0";
+      renderType();
+    }
+
+    function startMemoryGame() {
+      mSeq = [];
+      nextMem();
+    }
+
+    function nextMem() {
+      mAcc = false;
+      mIdx = 0;
+      mSeq.push(Math.floor(Math.random() * 6));
+      const stEl = document.getElementById("memoryStatusText");
+      if (stEl) stEl.textContent = `Round ${mSeq.length}`;
+      mSeq.forEach((p, i) => {
+        setTimeout(() => {
+          const el = document.querySelector(`.mem-pad[data-pad="${p}"]`);
+          el?.classList.add("lit");
+          setTimeout(() => el?.classList.remove("lit"), 260);
+        }, 500 * (i + 1));
+      });
+      setTimeout(() => {
+        mAcc = true;
+      }, 500 * (mSeq.length + 1));
+    }
+
+    function handleMemPadClick(id, ev) {
+      if (!mAcc) return;
+      if (id !== mSeq[mIdx]) {
+        mAcc = false;
+        const stEl = document.getElementById("memoryStatusText");
+        if (stEl) stEl.textContent = "Missed.";
+        return;
+      }
+      mIdx++;
+      if (mIdx === mSeq.length) {
+        mAcc = false;
+        awardProgress(15, 15, ev, 25);
+        setTimeout(nextMem, 600);
+      }
+    }
+
+    const pCvs = document.getElementById("pongCanvas");
+    const pCtx = pCvs ? pCvs.getContext("2d") : null;
+
+    if (pCvs) {
+      pCvs.addEventListener("mousemove", (e) => {
+        const r = pCvs.getBoundingClientRect();
+        py = Math.max(0, Math.min(160, ((e.clientY - r.top) / r.height) * pCvs.height - 25));
+      });
+    }
+
+    function startPongGame() {
+      if (!pCvs || !pCtx) return;
+      if (pId) cancelAnimationFrame(pId);
+      ps = 0;
+      as = 0;
+      ball = { x: 340, y: 105, vx: 4, vy: 2.5 };
+      pRun = true;
+      pLoop();
+    }
+
+    function pLoop() {
+      if (!pRun || !pCvs || !pCtx) return;
+      pCtx.clearRect(0, 0, pCvs.width, pCvs.height);
+      ay += (ball.y - (ay + 25)) * 0.06;
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+      if (ball.y <= 6 || ball.y >= 204) ball.vy *= -1;
+      if (ball.x <= 24 && ball.y >= py && ball.y <= py + 50) ball.vx = Math.abs(ball.vx) * 1.05;
+      if (ball.x >= 656 && ball.y >= ay && ball.y <= ay + 50) ball.vx = -Math.abs(ball.vx) * 1.05;
+      if (ball.x < 0) {
+        as++;
+        const aiEl = document.getElementById("pongAiScore");
+        if (aiEl) aiEl.textContent = as;
+        ball = { x: 340, y: 105, vx: 4, vy: 2 };
+      }
+      if (ball.x > 680) {
+        ps++;
+        const plEl = document.getElementById("pongPlayerScore");
+        if (plEl) plEl.textContent = ps;
+        ball = { x: 340, y: 105, vx: -4, vy: 2 };
+      }
+      pCtx.fillStyle = "#ffffff";
+      pCtx.fillRect(16, py, 8, 50);
+      pCtx.fillStyle = "#38bdf8";
+      pCtx.fillRect(656, ay, 8, 50);
+      pCtx.fillStyle = "#ffffff";
+      pCtx.beginPath();
+      pCtx.arc(ball.x, ball.y, 6, 0, Math.PI * 2);
+      pCtx.fill();
+      if (ps >= 5 || as >= 5) {
+        pRun = false;
+        awardProgress(ps > as ? 35 : 15, 20, { clientX: window.innerWidth / 2, clientY: 300 }, 40);
+        return;
+      }
+      pId = requestAnimationFrame(pLoop);
+    }
+
+    async function openProfileModal(u) {
+      const self = u === "self" || normHandle(u) === normHandle(state.username);
+      inspectedUser = self ? null : u;
+      const st = self ? state : { ...freshState(u), ...(FIREBASE_DB_URL ? await cloudGet(`users/${normHandle(u)}`) : {}) };
+      const lvl = state.architectAscended && self ? 100 : Math.floor((Number(st.xp) || 0) / 120) + 1;
+      const rk = st.architectAscended ? RANKS[9] : RANKS[Math.min(9, Math.floor(lvl / 10))];
+      const high = isHighTierOperator(st);
+
+      const nameEl = document.getElementById("modalUserName");
+      if (nameEl) nameEl.textContent = st.username;
+      const mBadge = document.getElementById("modalArchitectBadge");
+      if (mBadge) {
+        mBadge.style.display = st.architectAscended ? "inline-flex" : "none";
+        mBadge.style.background = "linear-gradient(135deg, #ffffff 0%, #bae6fd 50%, #f5d0fe 100%)";
+        mBadge.style.color = "#050508";
+        mBadge.style.boxShadow = "0 0 16px rgba(255, 255, 255, 0.85), 0 0 26px rgba(56, 189, 248, 0.55)";
+      }
+
+      const rankEl = document.getElementById("modalRankTitle");
+      if (rankEl) {
+        rankEl.textContent = `LVL ${lvl} · RANK ${rk.rank} // ${rk.title.toUpperCase()}`;
+        rankEl.style.color = high ? "#ffffff" : "var(--mut)";
+        rankEl.style.textShadow = high ? "0 0 12px rgba(56, 189, 248, 0.8), 0 0 20px rgba(192, 132, 252, 0.5)" : "none";
+      }
+
+      const avaCvs = document.getElementById("modalAvatarCanvas");
+      if (avaCvs) {
+        avaCvs.style.boxShadow = high
+          ? "0 0 24px rgba(56, 189, 248, 0.45), 0 0 14px rgba(192, 132, 252, 0.35), inset 0 0 12px rgba(255, 255, 255, 0.12)"
+          : "none";
+        avaCvs.style.border = high ? "1.5px solid rgba(255, 255, 255, 0.65)" : "1px solid rgba(255, 255, 255, 0.14)";
+      }
+
+      const lvlXpEl = document.getElementById("modalLevelXpVal");
+      if (lvlXpEl) lvlXpEl.textContent = `LVL ${lvl} (${st.xp || 0} XP)`;
+      const renameBox = document.getElementById("selfHandleRenameBox");
+      if (renameBox) renameBox.style.display = self ? "flex" : "none";
+
+      const sel = document.getElementById("rankFrameSelector");
+      if (sel) {
+        sel.innerHTML = "";
+        sel.disabled = !self;
+        RANKS.forEach((r) => {
+          const o = document.createElement("option");
+          o.value = r.frame;
+          o.disabled = !st.architectAscended && rk.rank < r.rank;
+          o.selected = st.activeFrame === r.frame;
+          o.textContent = `Rank ${r.rank}: ${r.frame}`;
+          sel.appendChild(o);
+        });
+      }
+
+      const eq = st.rigs?.[Number(st.activeRigIndex) || 0]?.equipped || {};
+      const gearRow = document.getElementById("modalEquippedGearRow");
+      if (gearRow) {
+        gearRow.innerHTML = Object.entries(eq)
+          .map(([k, v]) => `<span class="gear-pill">${k}: ${esc(resolveItemName(st, v))}</span>`)
+          .join("");
+      }
+      const bioInp = document.getElementById("modalBioInput");
+      if (bioInp) {
+        bioInp.disabled = !self;
+        bioInp.value = st.bio || "";
+      }
+      const archBox = document.getElementById("architectVerifyBox");
+      if (archBox) archBox.style.display = self && !state.architectAscended ? "flex" : "none";
+      document.getElementById("profileModalBackdrop")?.classList.add("open");
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profileModalBackdrop")?.classList.remove("open");
+    }
+
+    function selectProfileFrame(f) {
+      state.activeFrame = f;
+      persistState();
+    }
+
+    function saveUserBio(v) {
+      state.bio = v;
+      persistState();
+    }
+
+    function switchView(v, btn) {
+      ["notepad", "calendar", "avatar", "feed", "arcade"].forEach((x) => {
+        const el = document.getElementById(`view-${x}`);
+        if (el) el.style.display = x === v ? "block" : "none";
+      });
+      document.querySelectorAll("#mainNav .btn[data-view]").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (v === "calendar") renderCalendar();
+      if (v === "arcade") renderType();
+    }
+
+    function switchDock(d, btn) {
+      ["calc", "focus", "chat"].forEach((x) => {
+        const el = document.getElementById(`dock-${x}`);
+        if (el) el.style.display = x === d ? (x === "focus" ? "flex" : "block") : "none";
+      });
+      document.querySelectorAll("#dockTabs .btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (d === "chat") {
+        clearUnreadChat();
+        renderMessenger();
+        renderFriendsPanel(true);
+        if (activeDmFriend) {
+          safeRenderDmStrip(true);
+          pollDmTyping();
+        }
+      }
+    }
+
+    function switchSocialSub(s) {
+      const subChat = document.getElementById("socialSubChat");
+      const subFr = document.getElementById("socialSubFriends");
+      if (subChat) subChat.style.display = s === "chat" ? "block" : "none";
+      if (subFr) subFr.style.display = s === "friends" ? "flex" : "none";
+      document.getElementById("socialTabChat")?.classList.toggle("active", s === "chat");
+      document.getElementById("socialTabFriends")?.classList.toggle("active", s === "friends");
+      if (s === "chat") {
+        clearUnreadChat();
+        renderMessenger();
+      }
+      if (s === "friends") renderFriendsPanel(true);
+    }
+
+    function toggleZenMode() {
+      document.body.classList.toggle("zen");
+    }
+
+    function toggleMixer() {
+      document.getElementById("mixerDrawer")?.classList.toggle("open");
+    }
+
+    function getPaletteCommands() {
+      const cmds = [
+        { id: "v_note", cat: "views", title: "Open Notepad & Flashcards", sub: "Notes, checklists & study deck", kbd: "VIEW", run: () => switchView("notepad", document.querySelector('[data-view="notepad"]')) },
+        { id: "v_cal", cat: "views", title: "Open Calendar", sub: "Schedule & daily events", kbd: "VIEW", run: () => switchView("calendar", document.querySelector('[data-view="calendar"]')) },
+        { id: "v_ava", cat: "views", title: "Open 3D Avatar & Boutique", sub: "Stances, colors, armor & gear", kbd: "VIEW", run: () => switchView("avatar", document.querySelector('[data-view="avatar"]')) },
+        { id: "v_feed", cat: "views", title: "Open Community Feed", sub: "Operator posts & cards", kbd: "VIEW", run: () => switchView("feed", document.querySelector('[data-view="feed"]')) },
+        { id: "v_arc", cat: "views", title: "Open Arcade", sub: "Dodge, Pulse Typing, Memory & Pong", kbd: "VIEW", run: () => switchView("arcade", document.querySelector('[data-view="arcade"]')) },
+        { id: "r_slot_a", cat: "rig", title: "Switch Rig Slot A", sub: "Select preset slot 1", kbd: "SLOT A", run: () => selectRigSlot(0) },
+        { id: "r_slot_b", cat: "rig", title: "Switch Rig Slot B", sub: "Select preset slot 2", kbd: "SLOT B", run: () => selectRigSlot(1) },
+        { id: "r_slot_c", cat: "rig", title: "Switch Rig Slot C", sub: "Select preset slot 3", kbd: "SLOT C", run: () => selectRigSlot(2) },
+        { id: "r_cycle_pose", cat: "rig", title: "Cycle Unlocked Stance", sub: "Step to next available pose", kbd: "POSE", run: () => cycleUnlockedStance() },
+        { id: "r_orbit", cat: "rig", title: "Toggle 3D Auto-Orbit", sub: "Spin or hold rig rotation", kbd: "360°", run: () => toggleAutoOrbit() },
+        { id: "s_zen", cat: "station", title: "Toggle Zen Mode", sub: "Focus on sky & audio lounge", kbd: "ZEN", run: () => toggleZenMode() },
+        { id: "s_mixer", cat: "station", title: "Toggle Lounge, Sky & Weather Drawer", sub: "19 tracks, clock & region weather", kbd: "LOUNGE", run: () => toggleMixer() },
+        { id: "s_sync", cat: "station", title: "Sync State Now", sub: "Save to local & cloud", kbd: "CTRL+S", run: () => persistState(true) },
+        { id: "s_undo", cat: "station", title: "Undo Last Action", sub: "Revert recent change", kbd: "CTRL+Z", run: () => undoLastAction() },
+        { id: "s_prof", cat: "station", title: "Open Operator Profile Card", sub: "Rank, frame, bio & Architect key", kbd: "CARD", run: () => openProfileModal("self") }
+      ];
+
+      (POSES || []).forEach((p) => {
+        const rk = getRank().rank;
+        const okRank = state.architectAscended || rk >= (p.minRank || 1);
+        const unlocked = state.architectAscended || (okRank && (state.unlockedPoses || []).includes(p.id));
+        if (unlocked) {
+          cmds.push({
+            id: "pose_" + p.id,
+            cat: "rig",
+            title: `Stance: ${p.label}`,
+            sub: `Set active rig pose to ${p.label}`,
+            kbd: p.minRank > 1 ? `RK ${p.minRank}` : "STANCE",
+            run: () => {
+              switchView("avatar", document.querySelector('[data-view="avatar"]'));
+              pushUndo();
+              getRig().pose = p.id;
+              persistState();
+              renderAvatarStudio();
+            }
+          });
+        }
+      });
+
+      return cmds;
+    }
+
+    function getFilteredCommands() {
+      const q = (document.getElementById("cmdInput")?.value || "").trim().toLowerCase();
+      return getPaletteCommands().filter((item) => {
+        const catOk = cmdCategoryFilter === "all" || item.cat === cmdCategoryFilter;
+        if (!catOk) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.sub.toLowerCase().includes(q) ||
+          item.kbd.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderCmdResults() {
+      const listEl = document.getElementById("cmdResultsList");
+      if (!listEl) return;
+      const items = getFilteredCommands();
+      if (!items.length) {
+        cmdSelectedIndex = 0;
+        listEl.innerHTML = `<div class="sub" style="padding:12px;text-align:center">No matching commands.</div>`;
+        return;
+      }
+      cmdSelectedIndex = Math.max(0, Math.min(items.length - 1, cmdSelectedIndex));
+      listEl.innerHTML = items
+        .map(
+          (item, idx) => `
+          <button type="button" class="cmd-item ${idx === cmdSelectedIndex ? "selected" : ""}" onclick="executeCmdById('${item.id}')">
+            <div>
+              <div class="cmd-item-title">${esc(item.title)}</div>
+              <div class="cmd-item-sub">${esc(item.sub)}</div>
+            </div>
+            <span class="cmd-kbd">${esc(item.kbd)}</span>
+          </button>`
+        )
+        .join("");
+      const activeRow = listEl.querySelector(".cmd-item.selected");
+      if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
+    }
+
+    function executeCmdById(id) {
+      const match = getPaletteCommands().find((c) => c.id === id);
+      closeCmdPalette();
+      if (match && typeof match.run === "function") match.run();
+    }
+
+    function setCmdCategory(cat, btn) {
+      cmdCategoryFilter = cat;
+      cmdSelectedIndex = 0;
+      document.querySelectorAll("#cmdFilterChips .btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderCmdResults();
+      document.getElementById("cmdInput")?.focus();
+    }
+
+    function filterCmdPalette() {
+      cmdSelectedIndex = 0;
+      renderCmdResults();
+    }
+
+    function openCmdPalette() {
+      cmdCategoryFilter = "all";
+      cmdSelectedIndex = 0;
+      document.querySelectorAll("#cmdFilterChips .btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.cmdCat === "all");
+      });
+      const inp = document.getElementById("cmdInput");
+      if (inp) inp.value = "";
+      document.getElementById("cmdBackdrop")?.classList.add("open");
+      renderCmdResults();
+      setTimeout(() => inp?.focus(), 0);
+    }
+
+    function closeCmdPalette() {
+      document.getElementById("cmdBackdrop")?.classList.remove("open");
+    }
+
+    async function handleCmdKey(ev) {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        closeCmdPalette();
+        return;
+      }
+      const items = getFilteredCommands();
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        if (items.length) {
+          cmdSelectedIndex = (cmdSelectedIndex + 1) % items.length;
+          renderCmdResults();
+        }
+        return;
+      }
+      if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        if (items.length) {
+          cmdSelectedIndex = (cmdSelectedIndex - 1 + items.length) % items.length;
+          renderCmdResults();
+        }
+        return;
+      }
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        if (items.length) {
+          const chosen = items[cmdSelectedIndex] || items[0];
+          closeCmdPalette();
+          if (chosen) chosen.run();
+          return;
+        }
+        const c = (ev.target.value || "").trim().toLowerCase();
+        closeCmdPalette();
+        if (c.includes("note")) switchView("notepad", document.querySelector('[data-view="notepad"]'));
+        else if (c.includes("cal")) switchView("calendar", document.querySelector('[data-view="calendar"]'));
+        else if (c.includes("ava")) switchView("avatar", document.querySelector('[data-view="avatar"]'));
+        else if (c.includes("feed")) switchView("feed", document.querySelector('[data-view="feed"]'));
+        else if (c.includes("arc")) switchView("arcade", document.querySelector('[data-view="arcade"]'));
+        else if (c.includes("zen")) toggleZenMode();
+        else if (c === "slot a") selectRigSlot(0);
+        else if (c === "slot b") selectRigSlot(1);
+        else if (c === "slot c") selectRigSlot(2);
+      }
+    }
+
+    function exportWorkspaceJSON() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "station01_backup.json";
+      a.click();
+    }
+
+    function importWorkspaceJSON(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          pushUndo();
+          state = { ...freshState(state.username), ...JSON.parse(r.result) };
+          if (state.architectAscended) grantArchitectArmory(state);
+          persistState();
+          refreshAllUI();
+        } catch {}
+      };
+      r.readAsText(f);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openCmdPalette();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        persistState(true);
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName || "")) {
+        e.preventDefault();
+        undoLastAction();
+      }
+      if (e.key === "Escape") {
+        closeCmdPalette();
+        closeProfileModal();
+        document.body.classList.remove("zen");
+      }
+    });
+
+    function updateHeader() {
+      const l = getLevel();
+      const r = getRank();
+      const uTag = document.getElementById("headerUserTag");
+      const rLbl = document.getElementById("headerRankLabel");
+      const aBadge = document.getElementById("headerArchitectBadge");
+      const fLbl = document.getElementById("headerFameLabel");
+      const eLbl = document.getElementById("headerEngLabel");
+      const xpFill = document.getElementById("headerXpFill");
+      if (uTag) uTag.textContent = (state.username || "USER").toUpperCase();
+      if (rLbl) rLbl.textContent = `LVL ${l.level} · RANK ${r.rank}`;
+      if (aBadge) aBadge.style.display = state.architectAscended ? "inline-flex" : "none";
+      if (fLbl) fLbl.textContent = state.architectAscended ? "MAX" : state.fame;
+      if (eLbl) eLbl.textContent = state.architectAscended ? "∞" : state.engrams;
+      if (xpFill) xpFill.style.width = `${l.pct}%`;
+      applyPrestigeStyling(state);
+    }
+
+    function updateClocks() {
+      const n = new Date();
+      const clk = document.getElementById("customClockDisplay");
+      if (clk) {
+        clk.textContent = n.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: !state.clock24h
+        });
+      }
+      const e = new Date(n);
+      e.setHours(23, 59, 59, 999);
+      const d = Math.max(0, Math.floor((e - n) / 1000));
+      const cd = document.getElementById("shopCountdown");
+      if (cd) {
+        cd.textContent = `${String(Math.floor(d / 3600)).padStart(2, "0")}:${String(Math.floor((d % 3600) / 60)).padStart(2, "0")}:${String(d % 60).padStart(2, "0")}`;
+      }
+    }
+
+    function refreshAllUI() {
+      setClockTheme(state.clockTheme || "default");
+      if (state.weatherCity) {
+        const wInp = document.getElementById("weatherRegionInput");
+        if (wInp) wInp.value = state.weatherCity;
+        fetchRegionWeather(state.weatherCity);
+      }
+      if (state.musicProvider && document.getElementById("musicProviderSelect")) {
+        document.getElementById("musicProviderSelect").value = state.musicProvider;
+      }
+      if (state.musicUrl && document.getElementById("musicStreamUrl")) {
+        document.getElementById("musicStreamUrl").value = state.musicUrl;
+      }
+      updateHeader();
+      renderNotesList();
+      loadNote();
+      renderCalendar();
+      renderAvatarStudio();
+      renderFeed();
+      renderMessenger();
+      renderFriendsPanel(true);
+      renderMusic();
+      renderFoc();
+      renderType();
+    }
+
+    setInterval(updateClocks, 1000);
+    setInterval(() => runLiveSyncPoll(false), 3000);
+    updateClocks();
+    refreshAllUI();
+    resumeSession();
+</script>
